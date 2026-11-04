@@ -1,0 +1,91 @@
+# Quality Harness: o laboratório
+
+Uma app pequena que faz triagem de relatos de bug com IA, e o **Quality Harness** sendo construído em volta dela, uma fase por vez. É o repositório-laboratório da mentoria [Rise Tech](https://risetech.ernestobarbosa.com.br): o lugar onde um QA pleno ou sênior monta regras, gates, evals e scorecard antes de levar para o pipeline da empresa.
+
+A tese do laboratório: **cada erro que a IA comete é um gate que ainda não existe.**
+
+## A app
+
+`POST /triage` recebe um relato de bug e devolve a duplicata provável, a severidade, o componente e o motivo. Metade do fluxo é determinística (validação e dedup); a outra metade passa pelo modelo, e tudo o que o modelo devolve é validado contra o mesmo contrato antes de sair.
+
+```mermaid
+flowchart LR
+    R[Relato de bug] --> V{Validação<br/>zod}
+    V -- inválido --> E400[400]
+    V -- ok --> D[Dedup<br/>Jaccard dos tokens]
+    D --> C[Classificação<br/>LLM]
+    C --> P{Contrato da<br/>resposta}
+    P -- fora --> E502[502]
+    P -- ok --> T[Triagem:<br/>duplicata, severidade,<br/>componente, motivo]
+    style D fill:#e5f4e4,stroke:#4a7c59
+    style V fill:#e5f4e4,stroke:#4a7c59
+    style P fill:#e5f4e4,stroke:#4a7c59
+    style C fill:#e7f1fb,stroke:#3b6ea5
+```
+
+Verde é determinístico; azul é o modelo. O harness existe para que o azul nunca chegue a alguém sem passar pelo verde.
+
+## O harness, fase a fase
+
+```mermaid
+flowchart TB
+    subgraph H[Quality Harness em volta da app]
+        direction LR
+        R2[1. Contexto e regras<br/>AGENTS.md, hooks]
+        G[2. Gates determinísticos<br/>pre-commit e CI]
+        EV[3. Evals<br/>golden set, graders, limites]
+        O[4. Observabilidade<br/>traces e scorecard]
+    end
+    APP[(App de triagem)]
+    H --> APP
+    G -. falha vira regra .-> R2
+    EV -. falha vira regra .-> R2
+    O -. falha vira regra .-> R2
+```
+
+| Fase | O que entra | Estado |
+| --- | --- | --- |
+| [0. Base](docs/fases/00-base.md) | App de triagem, testes, lint, typecheck, CI verde, modo gravado do LLM | feita |
+| 1. Gates | Pre-commit, cobertura com limite que bloqueia, teste sem asserção barrado, segredos, comandos destrutivos | próxima |
+| 2. Regras | AGENTS.md com regras nascidas de falhas, hooks do Claude Code | a fazer |
+| 3. Evals | Golden set, graders determinísticos e LLM-juiz, limites no CI, Python | a fazer |
+| 4. Scorecard | Trace por execução, custo, latência, scorecard comentado no PR | a fazer |
+
+Cada fase tem uma página em `docs/fases/` dizendo o que foi feito, por quê e como conferir.
+
+## Rodar
+
+```bash
+npm ci
+cp .env.example .env
+npm run check        # lint, typecheck e testes
+npm run dev          # http://localhost:3000
+```
+
+```bash
+curl -s localhost:3000/triage -H 'content-type: application/json' -d '{
+  "report": {
+    "title": "Botão de finalizar compra não responde no Safari",
+    "description": "No Safari 17, ao clicar em Finalizar compra nada acontece. No Chrome funciona.",
+    "steps": ["Ir para o checkout", "Clicar em Finalizar compra"],
+    "environment": "Safari 17.4"
+  },
+  "knownReports": [{ "id": "BUG-1", "title": "Finalizar compra não responde no Safari" }]
+}'
+```
+
+## Os três modos do modelo
+
+| `LLM_MODE` | O que faz | Quando |
+| --- | --- | --- |
+| `recorded` (padrão) | Responde com as gravações de `fixtures/llm`; sem rede, sem custo, sem segredo | Testes, PRs, forks |
+| `live` | Chama a API da Anthropic | Uso real e demonstrações |
+| `record` | Chama a API e grava a resposta em `fixtures/llm` | `npm run llm:record` depois de mudar prompt ou modelo |
+
+Os relatos usados para gravar ficam em `fixtures/inputs`. Sem gravação para uma chamada, o modo `recorded` falha dizendo a chave e como gravar: falha alto, não devolve resposta inventada.
+
+## Convenções
+
+- Documentação, comentários e mensagens para pessoas em português; identificadores, arquivos e commits em inglês.
+- Nada de segredo no repositório: a chave da API só em `.env` (ignorado) e em GitHub Secrets.
+- O que o modelo devolve é dado, não instrução: passa por `ClassificationSchema` antes de qualquer uso.

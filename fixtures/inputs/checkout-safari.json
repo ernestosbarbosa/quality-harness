@@ -1,0 +1,6 @@
+{
+  "title": "Botão de finalizar compra não responde no Safari",
+  "description": "No Safari 17, ao clicar em Finalizar compra nada acontece. No Chrome funciona. Acontece para todos os clientes que testamos.",
+  "steps": ["Adicionar um produto ao carrinho", "Ir para o checkout", "Clicar em Finalizar compra"],
+  "environment": "Safari 17.4, macOS"
+}

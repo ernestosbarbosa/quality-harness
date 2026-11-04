@@ -1,0 +1,6 @@
+{
+  "title": "Busca devolve produtos esgotados nos primeiros resultados",
+  "description": "Ao buscar por 'tênis', três dos cinco primeiros resultados estão sem estoque. O cliente consegue abrir a página, mas não comprar. Começou depois do deploy de ontem.",
+  "steps": ["Buscar por 'tênis'", "Olhar os cinco primeiros resultados"],
+  "environment": "Produção, qualquer navegador"
+}

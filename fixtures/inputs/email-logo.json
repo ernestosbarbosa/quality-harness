@@ -1,0 +1,6 @@
+{
+  "title": "E-mail de boas-vindas mostra o logo antigo",
+  "description": "O e-mail enviado após o cadastro ainda usa o logo de 2024. Nada deixa de funcionar; é só a imagem.",
+  "steps": ["Criar uma conta nova", "Abrir o e-mail de boas-vindas"],
+  "environment": "Gmail e Outlook"
+}
