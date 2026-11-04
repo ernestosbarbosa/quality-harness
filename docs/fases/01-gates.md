@@ -66,6 +66,10 @@ Texto para o PR:
 >
 > Generated with Claude Code.
 
+## O que aconteceu no primeiro push
+
+O gate de dependências barrou a própria `main` no primeiro push para o GitHub: o `zod` 3 tinha um aviso alto (esgotamento de memória ao validar coleções grandes, [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)) e o `@hono/node-server` 1 um moderado em `serveStatic`. Localmente tudo passava: `npm run check` não roda o audit, e o CI é quem vale. A correção foi subir os dois para a versão maior seguinte; os 77 testes passaram sem mudar uma linha da app, porque o contrato está em um lugar só. Sobram avisos moderados em dependências de desenvolvimento, que o gate não cobre de propósito.
+
 ## Ligar a proteção da branch no GitHub
 
 Sem isto, o check vermelho é só um aviso. Em Settings → Branches → Add branch ruleset (ou Add rule), para `main`:
