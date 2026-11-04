@@ -1,5 +1,5 @@
-# Fase 0: o pipeline só confere. Na fase 1 cada passo vira um gate que bloqueia
-# o merge (cobertura com limite, segredos, regras de teste).
+# Fase 1: cada passo é um gate. Com a proteção da branch ligada no GitHub
+# (docs/fases/01-gates.md), o merge na main só acontece com "gates" verde.
 name: CI
 
 on:
@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    name: lint, typecheck e testes
+  gates:
+    name: gates
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,6 +21,27 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
+      - name: Lint, com as regras de teste (sem asserção, .only, .skip)
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Segredos
+        run: npm run secrets
+      - name: Testes com limite de cobertura por arquivo
+        run: npm test
+      - name: Resumo da cobertura
+        if: always()
+        run: npx tsx scripts/coverage-summary.ts
+
+  dependencies:
+    name: dependências
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Vulnerabilidades altas nas dependências de produção
+        run: npm audit --omit=dev --audit-level=high

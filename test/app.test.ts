@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.js";
 import type { TriageResult } from "../src/triage/schema.js";
 import { sampleReport, stubLlm, validReply } from "./helpers.js";
@@ -57,10 +57,13 @@ describe("POST /triage", () => {
 
   it("devolve 500 com a causa quando o cliente de LLM falha", async () => {
     const broken = { name: "broken", complete: () => Promise.reject(new Error("Sem gravação para esta chamada")) };
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const res = await post(createApp(broken), { report: sampleReport });
     expect(res.status).toBe(500);
     const body = (await res.json()) as { error: string; detail: string };
     expect(body.detail).toContain("Sem gravação");
+    expect(log).toHaveBeenCalledOnce();
+    log.mockRestore();
   });
 
   it("devolve 502 quando o modelo foge do contrato", async () => {

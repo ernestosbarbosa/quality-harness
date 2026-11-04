@@ -1,0 +1,27 @@
+# Gates antes do commit e antes do push (fase 1). Os mesmos comandos rodam no
+# CI; aqui eles só chegam mais cedo. Sucesso silencioso, falha verbosa: cada
+# comando diz o que barrou e onde.
+#
+# Instalação: `npm ci` já roda `lefthook install` (script prepare).
+# Pular uma vez, com motivo registrado no commit: LEFTHOOK=0 git commit ...
+
+pre-commit:
+  parallel: true
+  commands:
+    lint:
+      glob: "*.{ts,js,mjs}"
+      run: npx eslint {staged_files}
+    typecheck:
+      run: npm run typecheck
+    secrets:
+      run: npx secretlint {staged_files}
+
+pre-push:
+  commands:
+    protect-main:
+      # Recusa apagar a main e push forçado sobre ela.
+      use_stdin: true
+      run: npx tsx scripts/guard-push.ts
+    test:
+      # Testes com o limite de cobertura por arquivo.
+      run: npm test

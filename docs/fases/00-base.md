@@ -1,6 +1,6 @@
 # Fase 0: a base
 
-**Resultado:** uma app de triagem de bugs com IA que roda, com 41 testes, lint e typecheck verdes, e um CI que confere tudo em cada PR sem chamar o modelo.
+**Resultado:** uma app de triagem de bugs com IA que roda, com 41 testes, lint e typecheck verdes, e um CI que confere tudo em cada PR sem chamar o modelo. (Na fase 1 os testes passaram a 77, com a cobertura e os guardas.)
 
 ## O que foi construído
 

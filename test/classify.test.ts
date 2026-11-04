@@ -34,13 +34,14 @@ describe("parseClassification", () => {
   });
 
   it("guarda a resposta crua no erro", () => {
+    let caught: unknown;
     try {
       parseClassification("texto solto");
-      expect.fail("devia ter lançado");
     } catch (error) {
-      expect(error).toBeInstanceOf(ClassificationError);
-      expect((error as ClassificationError).raw).toBe("texto solto");
+      caught = error;
     }
+    expect(caught).toBeInstanceOf(ClassificationError);
+    expect((caught as ClassificationError).raw).toBe("texto solto");
   });
 });
 

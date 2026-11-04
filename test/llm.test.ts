@@ -2,7 +2,7 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { llmFromSettings, settingsFromEnv } from "../src/llm/index.js";
+import { llmFromEnv, llmFromSettings, settingsFromEnv } from "../src/llm/index.js";
 import { recordedClient, recordingClient, requestKey, type Recording } from "../src/llm/recorded.js";
 import { stubLlm } from "./helpers.js";
 
@@ -79,5 +79,12 @@ describe("llmFromSettings", () => {
   it("record embrulha o cliente real", () => {
     expect(llmFromSettings({ mode: "record", model: "m", fixturesDir: "f", apiKey: "k" }).name).toBe("recording(anthropic)");
     expect(llmFromSettings({ mode: "live", model: "m", fixturesDir: "f", apiKey: "k" }).name).toBe("anthropic");
+  });
+});
+
+describe("llmFromEnv", () => {
+  it("monta o cliente a partir das variáveis", () => {
+    expect(llmFromEnv({}).name).toBe("recorded");
+    expect(llmFromEnv({ LLM_MODE: "live", ANTHROPIC_API_KEY: "k" }).name).toBe("anthropic");
   });
 });
