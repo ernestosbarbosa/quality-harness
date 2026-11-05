@@ -34,7 +34,7 @@ flowchart TB
         R2[1. Contexto e regras<br/>AGENTS.md, hooks]
         G[2. Gates determinísticos<br/>pre-commit e CI]
         EV[3. Evals<br/>golden set, graders, limites]
-        O[4. Observabilidade<br/>traces e scorecard]
+        O[4. Observabilidade<br/>testes do fluxo com IA,<br/>traces e scorecard]
     end
     APP[(App de triagem)]
     H --> APP
@@ -48,17 +48,20 @@ flowchart TB
 | [0. Base](docs/fases/00-base.md) | App de triagem, testes, lint, typecheck, CI verde, modo gravado do LLM | feita |
 | [1. Gates](docs/fases/01-gates.md) | Pre-commit e pre-push, cobertura por arquivo que bloqueia, teste sem asserção barrado, segredos, protect-main, comando destrutivo, audit; o PR gerado por IA barrado (`ai/priority-score`) | feita |
 | [2. Regras](docs/fases/02-regras.md) | AGENTS.md com cinco regras nascidas de falhas, cada uma com o seu gate; hooks do Claude Code (guarda de comandos antes, lint, typecheck e segredos depois de cada edição); a skill `registrar-falha` | feita |
-| 3. Evals | Golden set, graders determinísticos e LLM-juiz, limites no CI, Python | próxima |
-| 4. Scorecard | Trace por execução, custo, latência, scorecard comentado no PR | a fazer |
+| [3. Evals](docs/fases/03-evals.md) | Golden set de 15 relatos, graders determinísticos e LLM-juiz em Python, limites que deixam o CI vermelho; gravado nos PRs, ao vivo toda semana | feita |
+| 4. Testar o fluxo com IA | Não determinismo, oráculos e tolerâncias, injeção de prompt além do golden set, contratos e custo por chamada | próxima |
+| 5. Scorecard | Trace por execução, custo, latência, scorecard comentado no PR | a fazer |
 
 Cada fase tem uma página em `docs/fases/` dizendo o que foi feito, por quê e como conferir.
 
 ## Rodar
 
 ```bash
-npm ci               # instala as dependências e os hooks de git (lefthook)
+npm ci                                 # dependências e os hooks de git (lefthook)
+pip install -r evals/requirements.txt  # pytest, ruff e o SDK, para os evals
 cp .env.example .env
 npm run check        # lint, typecheck, segredos, audit e testes com cobertura: os gates
+npm run evals        # o harness dos evals e o eval da triagem, no modo gravado
 npm run dev          # http://localhost:3000
 ```
 
@@ -80,9 +83,9 @@ curl -s localhost:3000/triage -H 'content-type: application/json' -d '{
 | --- | --- | --- |
 | `recorded` (padrão) | Responde com as gravações de `fixtures/llm`; sem rede, sem custo, sem segredo | Testes, PRs, forks |
 | `live` | Chama a API da Anthropic | Uso real e demonstrações |
-| `record` | Chama a API e grava a resposta em `fixtures/llm` | `npm run llm:record` depois de mudar prompt ou modelo |
+| `record` | Chama a API e grava a resposta em `fixtures/llm` | `npm run llm:record` depois de mudar prompt, modelo ou golden set |
 
-Os relatos usados para gravar ficam em `fixtures/inputs`. Sem gravação para uma chamada, o modo `recorded` falha dizendo a chave e como gravar: falha alto, não devolve resposta inventada.
+Os relatos usados para gravar são o golden set dos evals, `evals/golden/triage.jsonl`. Sem gravação para uma chamada, o modo `recorded` falha dizendo a chave e como gravar: falha alto, não devolve resposta inventada.
 
 ## Convenções
 

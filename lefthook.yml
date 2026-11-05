@@ -1,8 +1,9 @@
-# Gates antes do commit e antes do push (fase 1). Os mesmos comandos rodam no
-# CI; aqui eles só chegam mais cedo. Sucesso silencioso, falha verbosa: cada
-# comando diz o que barrou e onde.
+# Gates antes do commit e antes do push (fases 1 e 3). Os mesmos comandos
+# rodam no CI; aqui eles só chegam mais cedo. Sucesso silencioso, falha
+# verbosa: cada comando diz o que barrou e onde.
 #
-# Instalação: `npm ci` já roda `lefthook install` (script prepare).
+# Instalação: `npm ci` já roda `lefthook install` (script prepare). Os gates
+# de Python precisam de `pip install -r evals/requirements.txt`.
 # Pular uma vez, com motivo registrado no commit: LEFTHOOK=0 git commit ...
 
 pre-commit:
@@ -15,6 +16,9 @@ pre-commit:
       run: npm run typecheck
     secrets:
       run: npx secretlint {staged_files}
+    ruff:
+      glob: "*.py"
+      run: python3 -m ruff check {staged_files} && python3 -m ruff format --check {staged_files}
 
 pre-push:
   commands:
@@ -25,3 +29,7 @@ pre-push:
     test:
       # Testes com o limite de cobertura por arquivo.
       run: npm test
+    evals-harness:
+      # Os testes do harness dos evals (sem gravação, sem rede). O eval em si
+      # roda no CI: precisa das gravações em fixtures/llm.
+      run: python3 -m pytest evals/tests -q

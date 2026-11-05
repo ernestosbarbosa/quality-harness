@@ -39,6 +39,49 @@ jobs:
         if: ${{ !cancelled() && steps.install.conclusion == 'success' }}
         run: npx tsx scripts/coverage-summary.ts
 
+  evals-harness:
+    name: evals-harness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: evals/requirements.txt
+      - run: pip install -r evals/requirements.txt
+      - name: Lint do Python (ruff)
+        run: npm run evals:lint
+      - name: Testes do harness dos evals
+        run: python -m pytest evals/tests -q
+
+  evals:
+    # O eval em si, no modo gravado: lê fixtures/llm, não chama o modelo.
+    # Sem gravações para o golden set, falha dizendo como gravar.
+    name: evals
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: evals/requirements.txt
+      - run: pip install -r evals/requirements.txt
+      - name: Eval da triagem contra as gravações
+        run: python -m pytest evals/eval_triage.py -q
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evals-report
+          path: evals/report.json
+          if-no-files-found: ignore
+
   dependencies:
     name: dependências
     runs-on: ubuntu-latest

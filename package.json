@@ -16,10 +16,13 @@
     "secrets": "secretlint \"**/*\"",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
-    "llm:record": "tsx scripts/record-fixtures.ts",
+    "llm:record": "LLM_MODE=record python3 -m pytest evals/eval_triage.py -q",
     "guard": "tsx scripts/guard-command.ts",
     "audit": "npm audit --omit=dev --audit-level=high",
+    "evals": "python3 -m pytest evals -q",
+    "evals:lint": "python3 -m ruff check evals && python3 -m ruff format --check evals",
     "check": "npm run lint && npm run typecheck && npm run secrets && npm run audit && npm test",
+    "check:all": "npm run check && npm run evals:lint && npm run evals",
     "prepare": "lefthook install"
   },
   "dependencies": {
