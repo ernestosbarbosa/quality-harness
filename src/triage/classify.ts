@@ -14,7 +14,7 @@ Para cada relato, responda APENAS com um objeto JSON, sem texto antes ou depois,
 
 severity, uma de: ${SEVERITIES.join(", ")}.
 - blocker: impede compra ou login para todos; sem contorno.
-- critical: perda de dados, cobrança errada ou falha para muitos usuários; contorno difícil.
+- critical: perda de dados, cobrança errada (a mais ou a menos, inclusive frete e desconto) ou falha para muitos usuários; contorno difícil.
 - major: funcionalidade importante falha para parte dos usuários; há contorno.
 - minor: comportamento errado com pouco impacto; contorno simples.
 - trivial: estético ou de texto.

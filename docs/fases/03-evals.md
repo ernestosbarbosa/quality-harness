@@ -39,12 +39,40 @@ Verde é determinístico e azul passa por modelo, como no diagrama da app. O jui
 | Métrica | Limite | O que significa |
 | --- | --- | --- |
 | `schema_valid` | 100% | Toda resposta dentro do contrato; já é garantido pela app, o eval confere |
-| `severity_exact` | 70% | Severidade igual à esperada |
+| `severity_exact` | 73% | Severidade igual à esperada |
 | `severity_adjacent` | 93% | Severidade igual ou um nível ao lado; dois níveis é erro grosseiro |
-| `component_match` | 80% | Componente igual ao esperado |
-| `judge_mean` | 3,5 | Nota média do juiz para o motivo, de 1 a 5 |
+| `component_match` | 86% | Componente igual ao esperado |
+| `judge_mean` | 4,5 | Nota média do juiz para o motivo, de 1 a 5 |
 
-São hipóteses. A primeira rodada ao vivo calibra: o limite sobe para perto do observado, e cada mudança depois é um commit com o motivo. Um limite que só desce é um gate sendo desligado aos poucos.
+Nasceram como hipóteses (70%, 93%, 80% e 3,5) e foram calibrados em 04/11 com rodadas reais, como conta a seção seguinte. Cada mudança depois é um commit com o motivo. Um limite que só desce é um gate sendo desligado aos poucos.
+
+## A calibração (04/11)
+
+Quatro rodadas reais do `gpt-4.1-mini`: a da gravação e três do workflow "Evals ao vivo". Todas passaram nos limites de então. Antes de mexer em limite, caso a caso:
+
+| Caso | O modelo nas quatro rodadas | Diagnóstico | Decisão |
+| --- | --- | --- | --- |
+| `frete-gratis-abaixo-minimo` | `major` nas quatro; esperado `critical` | Erro sistemático. A régua já dizia "cobrança errada", e o modelo não lia frete pago pela loja assim | Prompt: "cobrança errada (a mais ou a menos, inclusive frete e desconto)"; regravar |
+| `checkout-safari` | `major` em três, `blocker` em uma; esperado `blocker` | O rótulo contradizia a régua: `blocker` é "para todos, sem contorno", e o relato diz que no Chrome funciona | Rótulo para `critical` |
+| `busca-esgotados` | `minor` em três; esperado `major` | A busca funciona, a ordem dos resultados está errada, o contorno é simples | Rótulo para `minor` |
+| `pix-aguardando` | Componente `checkout` em duas, severidade `blocker` em uma | Oscilação do modelo | Nenhuma: é para isso que o limite existe |
+
+Erro que se repete em toda rodada não é variação: é o prompt ou o rótulo, e se resolve lá, não no limite. Erro que vai e volta é variação, e o limite absorve.
+
+Com os rótulos novos, as quatro rodadas foram reavaliadas sem chamar o modelo: os graders são determinísticos e o juiz não vê o rótulo.
+
+| Métrica | Gravação | Ao vivo 1 | Ao vivo 2 | Ao vivo 3 | Limite |
+| --- | --- | --- | --- | --- | --- |
+| `severity_exact` | 80% | 87% | 87% | 80% | 73% |
+| `severity_adjacent` | 100% | 100% | 100% | 100% | 93% |
+| `component_match` | 93% | 100% | 100% | 93% | 86% |
+| `judge_mean` | 4,93 | 4,93 | 4,93 | 4,93 | 4,5 |
+
+A regra: o limite fica um caso abaixo da pior rodada. Com 15 casos, cada um vale 6,7 pontos; o limite deixa passar a variação já vista e barra uma piora de dois casos. `severity_adjacent` não mudou de número, mas mudou de sentido: antes ficava colado na pior rodada, agora tem a folga de um caso.
+
+O juiz é a exceção. Deu 4,93 nas quatro rodadas, com nota 5 em 14 dos 15 casos: está no teto, e um limite colado no teto vira alarme falso na primeira nota 4 a mais. 4,5 pega uma queda larga, perto de sete notas caindo. O conserto de verdade é outro: calibrar o juiz contra motivos avaliados à mão, porque hoje ele é o mesmo modelo que escreveu o motivo, julgando a si mesmo.
+
+Os limites saíram do prompt anterior; a mudança da régua só mexe em `critical`. A gravação nova é a quinta rodada: se ela ficar abaixo de algum limite, a calibração volta a esta página. Trocou de provedor ou de modelo, calibra de novo.
 
 ## Três modos, uma gravação
 

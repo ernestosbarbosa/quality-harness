@@ -11,15 +11,18 @@ from pathlib import Path
 from .golden import ROOT
 from .graders import CaseResult
 
-# Limites iniciais. São hipóteses: a primeira rodada ao vivo calibra, e cada
-# mudança aqui é um commit com o motivo (um limite que só desce é um gate que
-# está sendo desligado aos poucos).
+# Calibrados em 04/11 com quatro rodadas reais do gpt-4.1-mini (a gravação e
+# três ao vivo), reavaliadas com o golden set de hoje. A regra: o limite fica um
+# caso abaixo da pior rodada (1/15 ≈ 0,067), para a variação do modelo não
+# deixar o eval vermelho e uma piora de dois casos deixar. Trocou de modelo,
+# calibra de novo. Cada mudança aqui é um commit com o motivo; um limite que
+# só desce é um gate sendo desligado aos poucos. Ver docs/fases/03-evals.md.
 THRESHOLDS = {
-    "schema_valid": 1.0,
-    "severity_exact": 0.70,
-    "severity_adjacent": 0.93,
-    "component_match": 0.80,
-    "judge_mean": 3.5,
+    "schema_valid": 1.0,  # contrato: sem folga
+    "severity_exact": 0.73,  # pior rodada 12/15; o limite aceita 11
+    "severity_adjacent": 0.93,  # pior rodada 15/15; o limite aceita 14
+    "component_match": 0.86,  # pior rodada 14/15; o limite aceita 13
+    "judge_mean": 4.5,  # 4,93 nas quatro rodadas: o juiz está no teto; a exceção à regra está na doc
 }
 
 REPORT_FILE = ROOT / "evals" / "report.json"
