@@ -1,7 +1,7 @@
 """Os graders: funções puras que olham a resposta da app e dizem se está
 certa. Os determinísticos não têm modelo no caminho e respondem sempre
-igual; o juiz é um LLM que lê o motivo e responde três perguntas de sim ou
-não, e por isso é o único que precisa de gravação própria. Desde a fase 5, o
+igual; o juiz é um LLM que lê o motivo e responde perguntas de sim ou não, e
+por isso é o único que precisa de gravação própria. Desde a fase 5, o
 próprio juiz é avaliado contra motivos rotulados (eval_judge.py)."""
 
 from __future__ import annotations

@@ -8,10 +8,10 @@
     "maxTokens": 300
   },
   "response": {
-    "text": "{\"severity\": \"critical\", \"component\": \"checkout\", \"rationale\": \"Falha na atualização do status do pedido após pagamento via Pix impede o envio e gera perda de confiança, afetando todos os usuários que usam Pix, com impacto direto na finalização da compra.\"}",
+    "text": "{\"severity\": \"blocker\", \"component\": \"checkout\", \"rationale\": \"Pagamento via Pix confirmado pelo banco não atualiza status do pedido, impedindo o envio e a finalização da compra para todos os usuários que usam Pix, sem solução alternativa.\"}",
     "model": "gpt-4.1-mini-2025-04-14",
     "inputTokens": 384,
-    "outputTokens": 57
+    "outputTokens": 54
   },
-  "recordedAt": "2026-11-04T19:23:28.986Z"
+  "recordedAt": "2026-11-04T20:09:22.903Z"
 }

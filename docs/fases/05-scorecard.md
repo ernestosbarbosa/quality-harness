@@ -12,7 +12,7 @@ Duas falhas de operação também apareceram em 04/11, na primeira gravação: c
 flowchart LR
     A[App de triagem<br/>POST /triage] -- um trace por chamada --> T[(traces.jsonl<br/>desfecho, tentativas,<br/>tokens, custo, latência)]
     E[Eval da triagem<br/>golden set] --> A
-    J[Eval do juiz<br/>20 motivos rotulados] --> JU[Juiz<br/>3 perguntas sim ou não]
+    J[Eval do juiz<br/>20 motivos rotulados] --> JU[Juiz<br/>5 perguntas sim ou não]
     T --> O[Operação da rodada]
     E --> R[report.json]
     O --> R
@@ -40,7 +40,7 @@ Verde é determinístico; azul passa por modelo. O scorecard é só soma e forma
 | Operação no eval | `evals/harness/operation.py`, `evals/eval_triage.py` | O eval sobe a app com `TRACE_FILE`, lê os traces e soma a operação; o juiz tem um medidor próprio, com custo à parte |
 | Falha rápida | `evals/eval_triage.py`, `evals/eval_judge.py` | Sem chave, o eval nem começa; com a chave recusada, para na primeira chamada, com uma mensagem só dizendo onde procurar |
 | O juiz avaliado | `evals/golden/judge.jsonl`, `evals/eval_judge.py` | Vinte motivos rotulados: dez bons, das gravações, e dez ruins (fato inventado, severidade incoerente com o próprio motivo, motivo genérico) |
-| Juiz por perguntas | `evals/harness/graders.py` | O juiz responde três perguntas de sim ou não; a nota é uma regra no código |
+| Juiz por perguntas | `evals/harness/graders.py` | O juiz responde cinco perguntas de sim ou não, duas delas só sobre o contorno; a nota é uma regra no código |
 | Régua num lugar só | `src/triage/severity-rubric.json` | A régua de severidade, lida pelo prompt da app e pelo juiz; o prompt saiu byte a byte igual |
 | Scorecard | `scripts/scorecard.ts` | Monta a página a partir do `needs` do Actions, da cobertura, dos dois relatórios e, na semana, dos jobs do CI nos PRs |
 | No CI | `.github/workflows/ci.yml` | Job `scorecard` depois dos quatro gates: resumo do job e um comentário no PR, sempre o mesmo, atualizado a cada push |
@@ -55,15 +55,17 @@ Um relato de bug carrega e-mail de cliente, nome, número de pedido, print de te
 
 ## O juiz, avaliado
 
-O juiz da fase 3 respondia "uma nota de 1 a 5". Nota holística de modelo é instável e generosa: o meio da escala vira o lugar onde a dúvida se esconde. O juiz novo responde três perguntas de sim ou não, e a nota sai de uma regra:
+O juiz da fase 3 respondia "uma nota de 1 a 5". Nota holística de modelo é instável e generosa: o meio da escala vira o lugar onde a dúvida se esconde. O juiz novo responde perguntas de sim ou não, e a nota sai de uma regra:
 
-| Pergunta | Se a resposta é não |
+| Pergunta | O que a resposta faz com a nota |
 | --- | --- |
-| `fatos_do_relato`: todo fato que o motivo afirma está no relato? | Nota 1: o motivo inventa |
-| `coerente`: o motivo sustenta a severidade escolhida, pela régua? | Nota 1: o motivo contradiz a severidade |
-| `especifico`: o motivo diz o impacto concreto? | Nota 2: o motivo é genérico |
+| `relato_mostra_contorno`: o relato mostra algum jeito de a pessoa conseguir o que queria? | Junto com a próxima, decide se o motivo inventa |
+| `motivo_nega_contorno`: o motivo diz que não há contorno? | Negar um contorno que o relato mostra: nota 1 |
+| `fatos_do_relato`: todo fato que o motivo afirma está no relato? | Não: nota 1, o motivo inventa |
+| `coerente`: o motivo sustenta a severidade escolhida, pela régua? | Não: nota 1, o motivo contradiz a severidade |
+| `especifico`: o motivo diz o impacto concreto? | Não: nota 2, o motivo é genérico |
 
-Com os três sim, nota 5. Não existem mais 3 e 4: ou o motivo serve, ou se sabe por que não serve.
+Sem nenhum desses problemas, nota 5. Não existem mais 3 e 4: ou o motivo serve, ou se sabe por que não serve. As duas perguntas do contorno entraram depois da primeira rodada, como conta a seção seguinte.
 
 E o juiz tem o seu próprio eval. O conjunto rotulado tem os dez motivos bons das gravações e dez ruins: o motivo real do `checkout-safari`, que inventou "sem contorno", e nove montados de propósito. As métricas:
 
@@ -73,6 +75,19 @@ E o juiz tem o seu próprio eval. O conjunto rotulado tem os dez motivos bons da
 | `judge_bad_caught` | 90% | Motivos ruins que o juiz reprovou (nota 1 ou 2) |
 
 Os limites aqui são exigência, não calibração: um juiz que deixa passar um motivo ruim em cada dez já não serve de gate. Os rótulos foram feitos por construção, a partir das gravações; quem revisa é quem conhece o domínio.
+
+### As rodadas do juiz
+
+As gravações saíram do próprio CI (o "Evals ao vivo" com `modo` = `record`), sem a chave em máquina nenhuma.
+
+| Rodada | Juiz | Bons mantidos | Ruins pegos | O que ficou de fora |
+| --- | --- | --- | --- | --- |
+| 1 | Três perguntas | 10 de 10 | 9 de 10 | O `checkout-safari`: o juiz respondeu que os fatos batiam |
+| 2 | Cinco perguntas, duas do contorno | 10 de 10 | 10 de 10 | Nada no conjunto |
+
+A primeira rodada passou nos limites e mesmo assim errou o caso que originou a regra 8. Passar no limite não quer dizer que a falha foi resolvida: o conjunto tinha a reprodução, e foi ela que ficou de fora. A régua inteira gira em torno de haver ou não contorno, então o juiz ganhou duas perguntas só sobre isso: o relato mostra um contorno? o motivo nega que exista? Negar um contorno que o relato mostra conta como inventar, numa regra do código, mesmo quando o juiz acha que os fatos batem. Na segunda rodada, o juiz respondeu que o relato mostra contorno e que o motivo o nega, e o `checkout-safari` saiu com nota 1.
+
+O conjunto rotulado não é o mundo. Na mesma segunda rodada, o eval da triagem mostrou o juiz errando para o outro lado: deu nota 1 a um motivo fiel do `frete-gratis-abaixo-minimo` ("prejuízo financeiro direto para a empresa em todos os pedidos afetados"), dizendo que ele não sustentava `critical`, quando a régua diz "cobrança errada, inclusive frete". Um juiz mais rigoroso também reprova o que não devia. O caminho é o mesmo de sempre: a discordância encontrada vira um item rotulado do conjunto, e o juiz é medido contra ela na próxima gravação. Esse é o próximo item do conjunto, e é o tipo de achado que a liderança lê no scorecard: o avaliador também tem taxa de erro, e ela é medida.
 
 ## O scorecard
 

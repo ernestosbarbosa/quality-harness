@@ -8,10 +8,10 @@
     "maxTokens": 300
   },
   "response": {
-    "text": "{\"severity\": \"critical\", \"component\": \"payments\", \"rationale\": \"Cobrança duplicada no cartão gera cobrança errada para vários usuários e afeta diretamente o pagamento, configurando perda ou erro financeiro significativo.\"}",
+    "text": "{\"severity\": \"critical\", \"component\": \"payments\", \"rationale\": \"Cobrança duplicada no cartão de crédito causa cobrança errada para vários usuários, impactando finanças e confiança na loja, com difícil contorno sem correção imediata.\"}",
     "model": "gpt-4.1-mini-2025-04-14",
     "inputTokens": 379,
-    "outputTokens": 47
+    "outputTokens": 54
   },
-  "recordedAt": "2026-11-04T19:23:30.735Z"
+  "recordedAt": "2026-11-04T20:09:24.429Z"
 }

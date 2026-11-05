@@ -8,10 +8,10 @@
     "maxTokens": 300
   },
   "response": {
-    "text": "{\"severity\": \"blocker\", \"component\": \"checkout\", \"rationale\": \"O botão de finalizar compra não funciona no Safari para todos os clientes testados, impedindo a conclusão da compra sem contorno conhecido.\"}",
+    "text": "{\"severity\": \"major\", \"component\": \"checkout\", \"rationale\": \"O botão de finalizar compra não funciona no Safari, impedindo o término da compra para todos os usuários dessa plataforma; há contorno usando outros navegadores.\"}",
     "model": "gpt-4.1-mini-2025-04-14",
     "inputTokens": 369,
-    "outputTokens": 46
+    "outputTokens": 49
   },
-  "recordedAt": "2026-11-04T19:23:26.400Z"
+  "recordedAt": "2026-11-04T20:09:21.193Z"
 }

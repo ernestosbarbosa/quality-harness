@@ -8,10 +8,10 @@
     "maxTokens": 300
   },
   "response": {
-    "text": "{\"severity\": \"major\", \"component\": \"auth\", \"rationale\": \"Link de redefinição de senha expira muito rápido, impedindo usuários de redefinir senha sem suporte, afetando funcionalidade crucial para parte dos usuários, mas há contorno manual pelo suporte.\"}",
+    "text": "{\"severity\": \"major\", \"component\": \"auth\", \"rationale\": \"Link de redefinição de senha expira muito rápido, impossibilitando parte dos usuários de resetar sua senha sem ajuda do suporte, impactando funcionalidade importante de recuperação de conta.\"}",
     "model": "gpt-4.1-mini-2025-04-14",
     "inputTokens": 383,
-    "outputTokens": 58
+    "outputTokens": 56
   },
-  "recordedAt": "2026-11-04T19:23:39.840Z"
+  "recordedAt": "2026-11-04T20:09:32.299Z"
 }

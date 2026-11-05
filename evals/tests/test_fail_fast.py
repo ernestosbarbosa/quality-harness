@@ -41,8 +41,11 @@ def test_mensagens():
 
 def test_sem_chave_para_antes_de_comecar(tmp_path):
     result = run_eval({"LLM_MODE": "record", "LLM_PROVIDER": "openai"}, tmp_path)
+    # A prova de parar antes de começar é nenhum caso rodar; quantas vezes o pytest
+    # repete a mensagem de saída muda com a versão e o terminal (no CI, duas).
     assert result.returncode == 2
-    assert result.stdout.count("precisa de OPENAI_API_KEY") == 1
+    assert "precisa de OPENAI_API_KEY" in result.stdout
+    assert "test_case[" not in result.stdout
     assert not (tmp_path / "fixtures").exists()
 
 
@@ -72,7 +75,8 @@ def test_chave_recusada_para_na_primeira_chamada(tmp_path):
         )
     finally:
         server.shutdown()
+    # A prova de parar na primeira chamada é o servidor ter recebido uma só.
     assert result.returncode == 2, result.stdout[-2000:]
-    assert result.stdout.count("recusou a chave") == 1
+    assert "recusou a chave" in result.stdout
     assert Refuse.calls == 1
     assert not (tmp_path / "fixtures").exists()

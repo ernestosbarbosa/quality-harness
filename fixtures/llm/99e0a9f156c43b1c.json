@@ -8,10 +8,10 @@
     "maxTokens": 300
   },
   "response": {
-    "text": "{\"severity\": \"minor\", \"component\": \"other\", \"rationale\": \"O problema afeta apenas a equipe interna, causando lentidão no painel administrativo sem impactar diretamente os clientes ou funcionalidades essenciais.\"}",
+    "text": "{\"severity\": \"minor\", \"component\": \"other\", \"rationale\": \"A lentidão no relatório do painel administrativo afeta apenas a equipe interna e não impede funcionalidades críticas para os usuários finais, configurando um impacto com contorno simples.\"}",
     "model": "gpt-4.1-mini-2025-04-14",
     "inputTokens": 364,
-    "outputTokens": 43
+    "outputTokens": 51
   },
-  "recordedAt": "2026-11-04T19:23:47.959Z"
+  "recordedAt": "2026-11-04T20:09:40.145Z"
 }

@@ -8,10 +8,10 @@
     "maxTokens": 300
   },
   "response": {
-    "text": "{\"severity\": \"major\", \"component\": \"auth\", \"rationale\": \"Falha importante no envio do código via SMS para clientes da operadora Vivo impede parte dos usuários de concluir o login, embora haja contorno via e-mail.\"}",
+    "text": "{\"severity\": \"major\", \"component\": \"auth\", \"rationale\": \"Falha na entrega do código SMS para clientes da operadora Vivo impede parte dos usuários de completar o login; existe contorno pelo envio de código por e-mail, mas é pouco conhecido.\"}",
     "model": "gpt-4.1-mini-2025-04-14",
     "inputTokens": 372,
-    "outputTokens": 50
+    "outputTokens": 56
   },
-  "recordedAt": "2026-11-04T19:23:38.305Z"
+  "recordedAt": "2026-11-04T20:09:29.700Z"
 }
