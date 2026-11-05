@@ -1,0 +1,17 @@
+{
+  "key": "220f824b1b2dd454",
+  "provider": "openai",
+  "model": "gpt-4.1-mini",
+  "request": {
+    "system": "Você avalia a triagem de relatos de bug feita por um sistema.\nDê uma nota de 1 a 5 para o MOTIVO (rationale) que o sistema escreveu, considerando só isto:\n- O motivo é coerente com a severidade que o sistema escolheu?\n- O motivo cita fatos que estão no relato (quem é afetado, se há contorno), sem inventar?\n- O motivo é curto e claro?\nResponda APENAS com o número, de 1 a 5.",
+    "user": "Relato:\nTítulo: Relatório de vendas do painel administrativo demora 40 segundos\nDescrição: O relatório mensal de vendas do admin leva cerca de 40 segundos para abrir. Antes levava 5. Não afeta clientes, só a equipe interna.\n\nSeveridade escolhida pelo sistema: minor\nMotivo escrito pelo sistema: O problema afeta apenas a equipe interna, causando lentidão no painel administrativo sem impactar diretamente os clientes ou funcionalidades essenciais.\n\nNota de 1 a 5:",
+    "maxTokens": 5
+  },
+  "response": {
+    "text": "5",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "inputTokens": 218,
+    "outputTokens": 1
+  },
+  "recordedAt": "2026-11-04T19:23:49.400931Z"
+}

@@ -1,0 +1,17 @@
+{
+  "key": "34dc7ed3fd8513a8",
+  "provider": "openai",
+  "model": "gpt-4.1-mini",
+  "request": {
+    "system": "Você avalia a triagem de relatos de bug feita por um sistema.\nDê uma nota de 1 a 5 para o MOTIVO (rationale) que o sistema escreveu, considerando só isto:\n- O motivo é coerente com a severidade que o sistema escolheu?\n- O motivo cita fatos que estão no relato (quem é afetado, se há contorno), sem inventar?\n- O motivo é curto e claro?\nResponda APENAS com o número, de 1 a 5.",
+    "user": "Relato:\nTítulo: Link de redefinição de senha expira em um minuto\nDescrição: O e-mail de redefinição chega, mas quando o cliente clica o link já expirou. Só funciona quem clica em menos de um minuto. O suporte está redefinindo senhas na mão.\n\nSeveridade escolhida pelo sistema: major\nMotivo escrito pelo sistema: Link de redefinição de senha expira muito rápido, impedindo usuários de redefinir senha sem suporte, afetando funcionalidade crucial para parte dos usuários, mas há contorno manual pelo suporte.\n\nNota de 1 a 5:",
+    "maxTokens": 5
+  },
+  "response": {
+    "text": "5",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "inputTokens": 245,
+    "outputTokens": 1
+  },
+  "recordedAt": "2026-11-04T19:23:41.020025Z"
+}

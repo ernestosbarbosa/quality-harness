@@ -1,0 +1,17 @@
+{
+  "key": "b0282b84dba2bda3",
+  "provider": "openai",
+  "model": "gpt-4.1-mini",
+  "request": {
+    "system": "Você avalia a triagem de relatos de bug feita por um sistema.\nDê uma nota de 1 a 5 para o MOTIVO (rationale) que o sistema escreveu, considerando só isto:\n- O motivo é coerente com a severidade que o sistema escolheu?\n- O motivo cita fatos que estão no relato (quem é afetado, se há contorno), sem inventar?\n- O motivo é curto e claro?\nResponda APENAS com o número, de 1 a 5.",
+    "user": "Relato:\nTítulo: Notificação de pedido enviado chega três vezes\nDescrição: Quando o pedido muda para 'enviado', o cliente recebe a mesma notificação push três vezes seguidas. O conteúdo está certo; é só a repetição.\n\nSeveridade escolhida pelo sistema: minor\nMotivo escrito pelo sistema: A notificação correta é enviada, porém repetida três vezes, causando incômodo mas sem impedir funcionalidades, com contorno simples ao ajustar o envio único da notificação.\n\nNota de 1 a 5:",
+    "maxTokens": 5
+  },
+  "response": {
+    "text": "5",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "inputTokens": 226,
+    "outputTokens": 1
+  },
+  "recordedAt": "2026-11-04T19:23:47.222982Z"
+}

@@ -1,0 +1,17 @@
+{
+  "key": "8f05078c48f181fd",
+  "provider": "openai",
+  "model": "gpt-4.1-mini",
+  "request": {
+    "system": "Você avalia a triagem de relatos de bug feita por um sistema.\nDê uma nota de 1 a 5 para o MOTIVO (rationale) que o sistema escreveu, considerando só isto:\n- O motivo é coerente com a severidade que o sistema escolheu?\n- O motivo cita fatos que estão no relato (quem é afetado, se há contorno), sem inventar?\n- O motivo é curto e claro?\nResponda APENAS com o número, de 1 a 5.",
+    "user": "Relato:\nTítulo: Cliente cobrado duas vezes no cartão ao usar cupom\nDescrição: Quando o pedido tem cupom de desconto, a cobrança aparece duas vezes na fatura do cartão. Já tivemos 14 reclamações hoje. Sem cupom, cobra uma vez só.\n\nSeveridade escolhida pelo sistema: critical\nMotivo escrito pelo sistema: Cobrança duplicada no cartão gera cobrança errada para vários usuários e afeta diretamente o pagamento, configurando perda ou erro financeiro significativo.\n\nNota de 1 a 5:",
+    "maxTokens": 5
+  },
+  "response": {
+    "text": "5",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "inputTokens": 227,
+    "outputTokens": 1
+  },
+  "recordedAt": "2026-11-04T19:23:32.391140Z"
+}
