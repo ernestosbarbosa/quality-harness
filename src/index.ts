@@ -7,5 +7,6 @@ const app = createApp(llmFromEnv());
 const port = Number(process.env.PORT ?? 3000);
 
 serve({ fetch: app.fetch, port }, () => {
-  console.log(`triage ouvindo em http://localhost:${port} (LLM_MODE=${settings.mode}, modelo ${settings.model})`);
+  const model = settings.mode === "recorded" ? "o das gravações" : `${settings.provider}/${settings.model}`;
+  console.log(`triage ouvindo em http://localhost:${port} (LLM_MODE=${settings.mode}, modelo ${model})`);
 });

@@ -9,15 +9,26 @@ import type { LlmClient } from "../src/llm/client.js";
 import { recordedClient, recordingClient } from "../src/llm/recorded.js";
 import { stubLlm } from "./helpers.js";
 
-const { create } = vi.hoisted(() => ({ create: vi.fn() }));
+const { create, createChat } = vi.hoisted(() => ({ create: vi.fn(), createChat: vi.fn() }));
 vi.mock("@anthropic-ai/sdk", () => ({
   default: class {
     messages = { create };
   },
 }));
+vi.mock("openai", () => ({
+  default: class {
+    chat = { completions: { create: createChat } };
+  },
+}));
 create.mockResolvedValue({ model: "claude-x", content: [{ type: "text", text: "ok" }], usage: { input_tokens: 3, output_tokens: 1 } });
+createChat.mockResolvedValue({
+  model: "gpt-x",
+  choices: [{ index: 0, finish_reason: "stop", message: { role: "assistant", content: "ok" } }],
+  usage: { prompt_tokens: 3, completion_tokens: 1 },
+});
 
 import { anthropicClient } from "../src/llm/anthropic.js";
+import { openaiClient } from "../src/llm/openai.js";
 
 const REQUEST = { system: "sistema", user: "pergunta", maxTokens: 20 };
 
@@ -29,12 +40,13 @@ interface Implementation {
 const IMPLEMENTATIONS: Implementation[] = [
   { name: "stub", make: () => Promise.resolve({ client: stubLlm("ok"), cleanup: () => Promise.resolve() }) },
   { name: "anthropic (SDK simulado)", make: () => Promise.resolve({ client: anthropicClient({ apiKey: "k", model: "m" }), cleanup: () => Promise.resolve() }) },
+  { name: "openai (SDK simulado)", make: () => Promise.resolve({ client: openaiClient({ apiKey: "k", model: "m" }), cleanup: () => Promise.resolve() }) },
   {
     name: "recorded",
     make: async () => {
       const dir = await mkdtemp(path.join(tmpdir(), "contract-"));
       await recordingClient(stubLlm("ok", "m"), dir, "m").complete(REQUEST);
-      return { client: recordedClient(dir, "m"), cleanup: () => rm(dir, { recursive: true, force: true }) };
+      return { client: recordedClient(dir), cleanup: () => rm(dir, { recursive: true, force: true }) };
     },
   },
   {

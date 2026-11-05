@@ -1,6 +1,8 @@
 # O eval contra o modelo de verdade. Roda toda segunda, à mão, e quando o
-# prompt ou o golden set mudam na main. Precisa do segredo ANTHROPIC_API_KEY
-# (Settings → Secrets and variables → Actions). Em fork não roda: sem segredo.
+# prompt ou o golden set mudam na main. Precisa de um dos segredos
+# ANTHROPIC_API_KEY ou OPENAI_API_KEY (Settings → Secrets and variables →
+# Actions). Com os dois, vale a Anthropic, a menos que a variável do
+# repositório LLM_PROVIDER diga openai. Em fork não roda: sem segredo.
 name: Evals ao vivo
 
 on:
@@ -8,8 +10,12 @@ on:
     - cron: "17 11 * * 1"
   workflow_dispatch:
     inputs:
+      provider:
+        description: "Provedor: anthropic ou openai (vazio usa a variável LLM_PROVIDER ou a chave presente)"
+        required: false
+        default: ""
       model:
-        description: "Modelo (vazio usa o padrão da app)"
+        description: "Modelo (vazio usa o padrão do provedor, em src/llm/providers.json)"
         required: false
         default: ""
   push:
@@ -19,6 +25,7 @@ on:
       - src/triage/schema.ts
       - evals/golden/**
       - evals/harness/**
+      - src/llm/providers.json
 
 permissions:
   contents: read
@@ -30,8 +37,11 @@ jobs:
     if: ${{ github.repository_owner == 'ernestosbarbosa' }}
     env:
       LLM_MODE: live
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      # Vazio vale como ausente na app e no harness.
+      LLM_PROVIDER: ${{ inputs.provider || vars.LLM_PROVIDER }}
       LLM_MODEL: ${{ inputs.model }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,10 +56,7 @@ jobs:
           cache-dependency-path: evals/requirements.txt
       - run: pip install -r evals/requirements.txt
       - name: Segredo presente
-        run: test -n "$ANTHROPIC_API_KEY" || { echo "Falta o segredo ANTHROPIC_API_KEY."; exit 1; }
-      - name: Modelo padrão quando o input vem vazio
-        if: ${{ env.LLM_MODEL == '' }}
-        run: echo "LLM_MODEL=claude-haiku-5-5" >> "$GITHUB_ENV"
+        run: test -n "$ANTHROPIC_API_KEY$OPENAI_API_KEY" || { echo "Falta o segredo ANTHROPIC_API_KEY ou OPENAI_API_KEY."; exit 1; }
       - name: Eval da triagem contra o modelo
         run: python -m pytest evals/eval_triage.py -q
       - uses: actions/upload-artifact@v4

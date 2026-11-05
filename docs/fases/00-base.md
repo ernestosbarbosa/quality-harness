@@ -52,10 +52,10 @@ npm run dev
 curl -s localhost:3000/health
 ```
 
-Com uma chave da Anthropic, grave as respostas uma vez e os testes passam a ter o modelo "de verdade" sem rede:
+Com uma chave da Anthropic ou da OpenAI no ambiente, grave as respostas uma vez e os testes passam a ter o modelo "de verdade" sem rede:
 
 ```bash
-LLM_MODE=record ANTHROPIC_API_KEY=... npm run llm:record
+npm run llm:record    # com ANTHROPIC_API_KEY ou OPENAI_API_KEY exportada
 ```
 
 ## O que ainda não é harness
