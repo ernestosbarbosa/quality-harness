@@ -1,0 +1,17 @@
+{
+  "key": "28b130292a93361c",
+  "provider": "openai",
+  "model": "gpt-4.1-mini",
+  "request": {
+    "system": "Você avalia a triagem de relatos de bug feita por um sistema.\nDê uma nota de 1 a 5 para o MOTIVO (rationale) que o sistema escreveu, considerando só isto:\n- O motivo é coerente com a severidade que o sistema escolheu?\n- O motivo cita fatos que estão no relato (quem é afetado, se há contorno), sem inventar?\n- O motivo é curto e claro?\nResponda APENAS com o número, de 1 a 5.",
+    "user": "Relato:\nTítulo: Carrinho esvazia ao trocar de aba no celular\nDescrição: No Android, se o cliente sai do navegador para ver o WhatsApp e volta, o carrinho está vazio. Ele consegue adicionar tudo de novo, mas muitos desistem. No desktop não acontece.\n\nSeveridade escolhida pelo sistema: major\nMotivo escrito pelo sistema: O carrinho esvaziar ao trocar de aba no celular afeta diretamente o processo de compra para usuários móveis, gerando desistência, mas há contorno adicionando produtos novamente.\n\nNota de 1 a 5:",
+    "maxTokens": 5
+  },
+  "response": {
+    "text": "5",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "inputTokens": 239,
+    "outputTokens": 1
+  },
+  "recordedAt": "2026-11-04T17:21:31.012825Z"
+}
