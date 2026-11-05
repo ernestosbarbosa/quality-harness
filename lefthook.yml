@@ -17,6 +17,10 @@ pre-commit:
       run: npm run typecheck
     secrets:
       run: npx secretlint {staged_files}
+    actionlint:
+      # Regra 9: um workflow quebrado não roda gate nenhum no CI.
+      glob: ".github/workflows/*.{yml,yaml}"
+      run: sh scripts/actionlint.sh {staged_files}
     ruff:
       glob: "*.py"
       run: sh scripts/py.sh -m ruff check {staged_files} && sh scripts/py.sh -m ruff format --check {staged_files}

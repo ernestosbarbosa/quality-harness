@@ -15,6 +15,7 @@ export interface Check {
 const CODE = /\.(ts|tsx|js|mjs|cjs)$/;
 const PROJECT_CODE = /^(src|test|scripts)\//;
 const PYTHON = /^evals\/.*\.py$/;
+const WORKFLOW = /^\.github\/workflows\/[^/]+\.ya?ml$/;
 const IGNORED = /^(node_modules|dist|coverage|\.git|\.venv)\//;
 
 /** Quais verificações se aplicam ao arquivo; vazio quando nenhuma. */
@@ -31,6 +32,10 @@ export function checksFor(filePath: string, root: string): Check[] {
     // scripts/py.sh usa o Python do .venv quando existe.
     checks.push({ name: "ruff", command: ["sh", "scripts/py.sh", "-m", "ruff", "check", rel] });
     checks.push({ name: "ruff-format", command: ["sh", "scripts/py.sh", "-m", "ruff", "format", "--check", rel] });
+  }
+  if (WORKFLOW.test(rel)) {
+    // Regra 9: um workflow quebrado não roda gate nenhum no CI.
+    checks.push({ name: "actionlint", command: ["sh", "scripts/actionlint.sh", rel] });
   }
   checks.push({ name: "segredos", command: ["npx", "secretlint", rel] });
   return checks;

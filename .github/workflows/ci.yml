@@ -66,6 +66,8 @@ jobs:
       - run: pip install -r evals/requirements.txt
       - name: Lint do Python (ruff)
         run: npm run evals:lint
+      - name: Workflows (actionlint)
+        run: actionlint
       - name: Testes do harness dos evals
         run: python -m pytest evals/tests -q
 
@@ -150,7 +152,8 @@ jobs:
       - name: Montar o scorecard
         env:
           NEEDS: ${{ toJSON(needs) }}
-          CONTEXT: ${{ github.event_name == 'pull_request' && format('PR #{0}', github.event.pull_request.number) || format('{0} @ {1}', github.ref_name, github.sha) }}
+          # Entre aspas: sem elas, o " #" do texto vira comentário do YAML e corta a expressão (regra 9).
+          CONTEXT: "${{ github.event_name == 'pull_request' && format('PR #{0}', github.event.pull_request.number) || format('{0} @ {1}', github.ref_name, github.sha) }}"
         run: |
           printf '%s' "$NEEDS" > needs.json
           npx tsx scripts/scorecard.ts --context "$CONTEXT" --needs needs.json \

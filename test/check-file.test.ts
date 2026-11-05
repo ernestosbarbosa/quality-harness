@@ -11,6 +11,12 @@ describe("checksFor", () => {
     expect(names("scripts/guard-push.ts")).toEqual(["lint", "typecheck", "segredos"]);
   });
 
+  it("workflow do GitHub Actions passa por actionlint e segredos (regra 9)", () => {
+    expect(names("/repo/.github/workflows/ci.yml")).toEqual(["actionlint", "segredos"]);
+    expect(checksFor(".github/workflows/evals-live.yml", root)[0]?.command).toEqual(["sh", "scripts/actionlint.sh", ".github/workflows/evals-live.yml"]);
+    expect(names("/repo/.github/dependabot.yml")).toEqual(["segredos"]);
+  });
+
   it("código Python dos evals passa por ruff e segredos", () => {
     expect(names("/repo/evals/harness/graders.py")).toEqual(["ruff", "ruff-format", "segredos"]);
     expect(checksFor("evals/eval_triage.py", root)[0]?.command).toEqual(["sh", "scripts/py.sh", "-m", "ruff", "check", "evals/eval_triage.py"]);
