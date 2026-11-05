@@ -6,7 +6,7 @@ A tese do laboratório: **cada erro que a IA comete é um gate que ainda não ex
 
 ## A app
 
-`POST /triage` recebe um relato de bug e devolve a duplicata provável, a severidade, o componente e o motivo. Metade do fluxo é determinística (validação e dedup); a outra metade passa pelo modelo, e tudo o que o modelo devolve é validado contra o mesmo contrato antes de sair.
+`POST /triage` recebe um relato de bug e devolve a duplicata provável, a severidade, o componente e o motivo, mais os sinais de injeção de prompt (`flags`) e o uso do modelo (`usage`: tokens, tentativas, custo). Metade do fluxo é determinística (validação, dedup, detector de injeção); a outra metade passa pelo modelo, e tudo o que o modelo devolve é validado contra o mesmo contrato antes de sair.
 
 ```mermaid
 flowchart LR
@@ -49,8 +49,8 @@ flowchart TB
 | [1. Gates](docs/fases/01-gates.md) | Pre-commit e pre-push, cobertura por arquivo que bloqueia, teste sem asserção barrado, segredos, protect-main, comando destrutivo, audit; o PR gerado por IA barrado (`ai/priority-score`) | feita |
 | [2. Regras](docs/fases/02-regras.md) | AGENTS.md com cinco regras nascidas de falhas, cada uma com o seu gate; hooks do Claude Code (guarda de comandos antes, lint, typecheck e segredos depois de cada edição); a skill `registrar-falha` | feita |
 | [3. Evals](docs/fases/03-evals.md) | Golden set de 15 relatos, graders determinísticos e LLM-juiz em Python, limites que deixam o CI vermelho; gravado nos PRs, ao vivo toda semana | feita |
-| 4. Testar o fluxo com IA | Não determinismo, oráculos e tolerâncias, injeção de prompt além do golden set, contratos e custo por chamada | próxima |
-| 5. Scorecard | Trace por execução, custo, latência, scorecard comentado no PR | a fazer |
+| [4. Testar o fluxo com IA](docs/fases/04-testes-ia.md) | Corpus de injeção e marcas no prompt, contrato do cliente, propriedades com dados sintéticos, metamórficos com modelo instável, nova tentativa única, teto de custo; `flags` e `usage` no resultado | feita |
+| 5. Scorecard | Trace por execução, custo, latência, scorecard comentado no PR | próxima |
 
 Cada fase tem uma página em `docs/fases/` dizendo o que foi feito, por quê e como conferir.
 

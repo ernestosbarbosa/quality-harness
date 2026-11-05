@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { LlmClient } from "./llm/client.js";
-import { ClassificationError } from "./triage/classify.js";
+import { BudgetError, ClassificationError } from "./triage/classify.js";
 import { TriageRequestSchema } from "./triage/schema.js";
 import { triage } from "./triage/triage.js";
 
@@ -35,6 +35,9 @@ export function createApp(llm: LlmClient) {
     } catch (error) {
       if (error instanceof ClassificationError) {
         return c.json({ error: "A resposta do modelo não passou no contrato", detail: error.message }, 502);
+      }
+      if (error instanceof BudgetError) {
+        return c.json({ error: "Relato acima do orçamento do modelo", detail: error.message }, 413);
       }
       throw error;
     }
