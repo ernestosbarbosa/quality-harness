@@ -38,6 +38,7 @@ Cada regra aqui registra uma falha real que aconteceu neste repositório, com da
 | 3 | Dependência nova ou atualizada passa por `npm run audit` antes do commit. O que passa na sua máquina não substitui o CI. | 04/11, primeiro push da `main`: zod 3 com aviso alto (GHSA-mrhx-c7xc-m3w5) passou em `npm run check`, que não rodava o audit; o job `dependências` barrou | Job `dependências` no CI; `audit` dentro de `check` |
 | 4 | Ferramenta de que um gate depende entra com versão exata, sem `^`. | 04/11: `@vitest/eslint-plugin@^1.5` resolveu para a 1.6, que exige TypeScript 6, e a instalação quebrou | `test/gates-pinned.test.ts` lê o `package.json` e falha se houver faixa |
 | 5 | Comando que apaga ou reescreve histórico não roda pelo agente: `rm -rf`, `push --force`, `reset --hard`, `clean -f`, `checkout .`, `branch -D`. Para atualizar uma branch com a `main`, merge, não rebase com força. | 04/11: o agente tentou `git push --force-with-lease` para atualizar a branch da cena depois de um rebase; a sessão recusou, e o merge resolveu sem reescrever nada | Hook `PreToolUse` com `scripts/guard-command.ts` (saída 2); `protect-main` no pre-push |
+| 6 | Um job do CI instala tudo o que os testes dele usam, inclusive de outra linguagem. "Passa na minha máquina" não é critério: a máquina tinha as duas toolchains. | 04/11, PR #3: o job `evals-harness` só instalava o Python, e `evals/tests/test_app.py` sobe a app TypeScript; falhou com `Cannot find package '@hono/node-server'` | O próprio CI, em todo PR; o teste que sobe a app é a reprodução |
 
 ## Hooks do Claude Code
 
