@@ -13,7 +13,7 @@ from harness.judge_calibration import (
     write_judge_report,
 )
 
-ALL = {"fatos_do_relato": True, "coerente": True, "especifico": True}
+ALL = {"relato_mostra_contorno": False, "motivo_nega_contorno": False, "fatos_do_relato": True, "coerente": True, "especifico": True}
 
 
 def item(label="bom", kind="real", id_="x"):
@@ -72,7 +72,7 @@ def test_metricas_separam_bons_mantidos_e_ruins_pegos():
 def test_relatorio_do_juiz(tmp_path, monkeypatch):
     summary = tmp_path / "summary.md"
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
-    wrong = {"fatos_do_relato": True, "coerente": True, "especifico": True}
+    wrong = dict(ALL)
     verdicts = [
         verdict_for(item(id_="b1"), ALL, 5),
         verdict_for(item("ruim", "fato-inventado", "r1"), wrong, 5),
@@ -82,7 +82,10 @@ def test_relatorio_do_juiz(tmp_path, monkeypatch):
     markdown = write_judge_report(verdicts, metrics, "recorded", "m", {"calls": 3}, tmp_path / "judge-report.json")
     assert "| judge_bad_caught | 0% | 90% | **abaixo** |" in markdown
     assert "| fato-inventado | 0 de 1 |" in markdown and "| real | 1 de 2 |" in markdown
-    assert "| r1 | ruim | 5 | fatos_do_relato sim, coerente sim, especifico sim |" in markdown
+    assert (
+        "| r1 | ruim | 5 | relato_mostra_contorno não, motivo_nega_contorno não, fatos_do_relato sim, coerente sim, especifico sim |"
+        in markdown
+    )
     assert "| b2 | bom | - | fora do formato |" in markdown
     saved = json.loads((tmp_path / "judge-report.json").read_text(encoding="utf-8"))
     assert saved["items"] == 3 and saved["operation"] == {"calls": 3}

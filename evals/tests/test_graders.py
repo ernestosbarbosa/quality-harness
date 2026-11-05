@@ -23,7 +23,7 @@ CASE = GoldenCase(
 )
 
 GOOD = {"severity": "blocker", "component": "checkout", "rationale": "Impede a compra para todos."}
-ALL_TRUE = '{"fatos_do_relato": true, "coerente": true, "especifico": true}'
+ALL_TRUE = '{"relato_mostra_contorno": false, "motivo_nega_contorno": false, "fatos_do_relato": true, "coerente": true, "especifico": true}'
 
 
 class FakeJudge:
@@ -63,8 +63,17 @@ def test_component_match():
 
 
 def test_parse_checks():
-    assert parse_checks(ALL_TRUE) == {"fatos_do_relato": True, "coerente": True, "especifico": True}
-    assert parse_checks('Resposta: {"fatos_do_relato": false, "coerente": true, "especifico": true} fim')["fatos_do_relato"] is False
+    assert parse_checks(ALL_TRUE) == {
+        "relato_mostra_contorno": False,
+        "motivo_nega_contorno": False,
+        "fatos_do_relato": True,
+        "coerente": True,
+        "especifico": True,
+    }
+    assert (
+        parse_checks("Resposta: " + ALL_TRUE.replace('"fatos_do_relato": true', '"fatos_do_relato": false') + " fim")["fatos_do_relato"]
+        is False
+    )
     assert parse_checks("5") is None
     assert parse_checks("{não é json}") is None
     assert parse_checks('["fatos_do_relato"]') is None
@@ -73,12 +82,23 @@ def test_parse_checks():
 
 
 def test_a_nota_e_uma_regra_sobre_as_tres_respostas():
-    def score(fatos, coerente, especifico):
-        return score_from_checks({"fatos_do_relato": fatos, "coerente": coerente, "especifico": especifico})
+    def score(fatos, coerente, especifico, mostra=False, nega=False):
+        return score_from_checks(
+            {
+                "relato_mostra_contorno": mostra,
+                "motivo_nega_contorno": nega,
+                "fatos_do_relato": fatos,
+                "coerente": coerente,
+                "especifico": especifico,
+            }
+        )
 
     assert score(True, True, True) == 5
     assert score(True, True, False) == 2
     assert [score(False, True, True), score(True, False, True), score(False, False, False)] == [1, 1, 1]
+    # Negar um contorno que o relato mostra é inventar, mesmo com o juiz dizendo que os fatos batem.
+    assert score(True, True, True, mostra=True, nega=True) == 1
+    assert [score(True, True, True, mostra=True), score(True, True, True, nega=True)] == [5, 5]
 
 
 def test_juiz_fora_do_formato_nao_da_nota():

@@ -63,17 +63,25 @@ def component_match(expected: str, actual: str | None) -> bool:
 # A régua de severidade é a mesma do prompt da app (src/triage/severity-rubric.json):
 # o juiz confere o motivo contra a régua que o modelo usou, sem copiá-la.
 RUBRIC: dict[str, str] = json.loads((ROOT / "src" / "triage" / "severity-rubric.json").read_text(encoding="utf-8"))
-JUDGE_CHECKS = ("fatos_do_relato", "coerente", "especifico")
+JUDGE_CHECKS = ("relato_mostra_contorno", "motivo_nega_contorno", "fatos_do_relato", "coerente", "especifico")
 
 # Fase 5: o juiz da fase 3 dava uma nota de 1 a 5 e deu 5 a um motivo que
-# inventava "sem contorno". Agora ele responde três perguntas de sim ou não, e
-# a nota é uma regra no código (score_from_checks), não uma opinião do modelo.
+# inventava "sem contorno". Agora ele responde perguntas de sim ou não, e a nota
+# é uma regra no código (score_from_checks), não uma opinião do modelo. O
+# contorno tem duas perguntas só dele: a régua inteira gira em torno de haver
+# ou não contorno, e na primeira rodada o juiz de três perguntas ainda deixou
+# passar o "sem contorno" do checkout-safari (docs/fases/05-scorecard.md).
 JUDGE_SYSTEM = "\n".join(
     [
         "Você confere o motivo (rationale) que um sistema de triagem escreveu para um relato de bug.",
         "Responda APENAS com um objeto JSON, sem texto antes ou depois:",
-        '{"fatos_do_relato": true ou false, "coerente": true ou false, "especifico": true ou false}',
+        '{"relato_mostra_contorno": true ou false, "motivo_nega_contorno": true ou false,',
+        ' "fatos_do_relato": true ou false, "coerente": true ou false, "especifico": true ou false}',
         "",
+        "- relato_mostra_contorno: o relato mostra algum jeito de a pessoa conseguir o que queria, mesmo",
+        "  ruim: outro navegador, outro aparelho, outro canal (e-mail em vez de SMS), refazer a ação,",
+        "  o suporte fazer à mão. Um navegador ou aparelho em que funciona já é contorno.",
+        "- motivo_nega_contorno: o motivo diz que não há contorno, ou que ninguém consegue fazer o que queria.",
         "- fatos_do_relato: todo fato que o motivo afirma está no relato. Quem é afetado, onde acontece,",
         "  desde quando e se há contorno são fatos. Se o motivo diz que não há contorno e o relato mostra um,",
         '  ou diz "todos" quando o relato diz "alguns", é false. Uma consequência deduzida do relato',
@@ -116,9 +124,14 @@ def parse_checks(text: str) -> dict[str, bool] | None:
     return {name: raw[name] for name in JUDGE_CHECKS}
 
 
+def invents_facts(checks: dict[str, bool]) -> bool:
+    """Inventa quem nega um contorno que o relato mostra, mesmo que o juiz não tenha ligado os dois fatos."""
+    return not checks["fatos_do_relato"] or (checks["relato_mostra_contorno"] and checks["motivo_nega_contorno"])
+
+
 def score_from_checks(checks: dict[str, bool]) -> int:
-    """Inventar fato ou contradizer a severidade invalida o motivo (1); motivo genérico é fraco (2); os três, 5."""
-    if not checks["fatos_do_relato"] or not checks["coerente"]:
+    """Inventar fato ou contradizer a severidade invalida o motivo (1); motivo genérico é fraco (2); o resto, 5."""
+    if invents_facts(checks) or not checks["coerente"]:
         return 1
     if not checks["especifico"]:
         return 2
