@@ -18,7 +18,8 @@
     "test:watch": "vitest",
     "llm:record": "tsx scripts/record-fixtures.ts",
     "guard": "tsx scripts/guard-command.ts",
-    "check": "npm run lint && npm run typecheck && npm run secrets && npm test",
+    "audit": "npm audit --omit=dev --audit-level=high",
+    "check": "npm run lint && npm run typecheck && npm run secrets && npm run audit && npm test",
     "prepare": "lefthook install"
   },
   "dependencies": {

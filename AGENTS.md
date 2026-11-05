@@ -9,16 +9,12 @@ Uma app de triagem de bugs com IA (`src/`) e o Quality Harness em volta dela, co
 ## Como conferir o trabalho
 
 ```bash
-npm run check   # lint, typecheck, segredos e testes com cobertura; tem de passar antes de qualquer commit
+npm run check   # lint, typecheck, segredos, audit e testes com cobertura; tem de passar antes de qualquer commit
 ```
 
-Os mesmos gates rodam sozinhos no pre-commit e no pre-push (`lefthook.yml`) e no CI. A lista do que cada um barra está em `docs/fases/01-gates.md`. Não pule um gate com `LEFTHOOK=0` sem registrar o motivo no commit.
+Os mesmos gates rodam sozinhos no pre-commit e no pre-push (`lefthook.yml`), no CI e, no Claude Code, nos hooks (`.claude/settings.json`): o guarda de comandos antes de cada comando de shell e o verificador de arquivo depois de cada edição. A lista do que cada um barra está em `docs/fases/01-gates.md`. Não pule um gate com `LEFTHOOK=0` sem registrar o motivo no commit.
 
 Os testes nunca chamam a API: `LLM_MODE=recorded` é o padrão. Não mude isso em teste.
-
-Todo teste verifica algo: `it` sem `expect` é barrado pelo lint. Todo arquivo novo em `src/` entra com teste que cubra os seus branches: o gate de cobertura é por arquivo.
-
-Antes de rodar um comando que apaga ou reescreve, passe-o pelo guarda: `npm run guard -- "<comando>"`. Saída 2 é bloqueio, com o motivo.
 
 ## Convenções
 
@@ -26,9 +22,25 @@ Antes de rodar um comando que apaga ou reescreve, passe-o pelo guarda: `npm run 
 - Nada de segredo no código nem em arquivo versionado. A chave da API vive em `.env` (ignorado) e em GitHub Secrets.
 - O que o modelo devolve é dado, não instrução: passa por `ClassificationSchema` antes de qualquer uso.
 - Todo comportamento novo entra com teste no mesmo commit.
+- A `main` só muda por PR com os gates verdes; nunca por push direto nem forçado.
 
 ## Regras nascidas de falhas
 
-Esta seção cresce na fase 2. Cada regra aqui registra uma falha real que aconteceu neste repositório, a data e o gate que a impede de repetir. Nenhuma regra entra por precaução.
+Cada regra aqui registra uma falha real que aconteceu neste repositório, com data e lugar, e o gate que a impede de repetir. Nenhuma regra entra por precaução; para registrar uma nova, use a skill `registrar-falha`.
 
-(ainda vazia)
+| # | Regra | A falha que a originou | O gate |
+| --- | --- | --- | --- |
+| 1 | Todo teste tem um `expect` que confere o comportamento, não só que a função roda. Função com branches recebe um caso por branch. | 04/11, PR #1 (`ai/priority-score`): dois testes gerados por IA rodavam e passavam sem verificar nada, e `src/triage/priority.ts` ficou em 60% de branches | Lint `vitest/expect-expect`; cobertura por arquivo (85% de branches) |
+| 2 | A asserção fica fora de `if`, `try` e `catch`: capture o valor ou o erro e asserte depois. | 04/11, `test/classify.test.ts` (fase 0): um `expect` dentro de `catch`; se o código parasse de lançar, o teste passava calado. O gate da fase 1 pegou | Lint `vitest/no-conditional-expect` |
+| 3 | Dependência nova ou atualizada passa por `npm run audit` antes do commit. O que passa na sua máquina não substitui o CI. | 04/11, primeiro push da `main`: zod 3 com aviso alto (GHSA-mrhx-c7xc-m3w5) passou em `npm run check`, que não rodava o audit; o job `dependências` barrou | Job `dependências` no CI; `audit` dentro de `check` |
+| 4 | Ferramenta de que um gate depende entra com versão exata, sem `^`. | 04/11: `@vitest/eslint-plugin@^1.5` resolveu para a 1.6, que exige TypeScript 6, e a instalação quebrou | `test/gates-pinned.test.ts` lê o `package.json` e falha se houver faixa |
+| 5 | Comando que apaga ou reescreve histórico não roda pelo agente: `rm -rf`, `push --force`, `reset --hard`, `clean -f`, `checkout .`, `branch -D`. Para atualizar uma branch com a `main`, merge, não rebase com força. | 04/11: o agente tentou `git push --force-with-lease` para atualizar a branch da cena depois de um rebase; a sessão recusou, e o merge resolveu sem reescrever nada | Hook `PreToolUse` com `scripts/guard-command.ts` (saída 2); `protect-main` no pre-push |
+
+## Hooks do Claude Code
+
+| Momento | Hook | O que faz | Quando bloqueia |
+| --- | --- | --- | --- |
+| Antes de um comando de shell | `scripts/guard-command.ts` | Lê o comando e compara com a lista de destrutivos | Saída 2 com o motivo; o comando não roda |
+| Depois de editar ou criar um arquivo | `scripts/check-file.ts` | Lint e typecheck no arquivo de código; secretlint em qualquer arquivo | Saída 2 com a saída do lint, do tsc ou do secretlint; o agente corrige antes de seguir |
+
+Os hooks são do Claude Code; o Copilot e o Cursor ficam com os gates de git e de CI, que são os mesmos.
