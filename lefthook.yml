@@ -3,7 +3,8 @@
 # verbosa: cada comando diz o que barrou e onde.
 #
 # Instalação: `npm ci` já roda `lefthook install` (script prepare). Os gates
-# de Python precisam de `pip install -r evals/requirements.txt`.
+# de Python precisam de `pip install -r evals/requirements.txt`; com um .venv
+# na raiz, os hooks usam o Python dele (scripts/py.sh), ativado ou não.
 # Pular uma vez, com motivo registrado no commit: LEFTHOOK=0 git commit ...
 
 pre-commit:
@@ -18,7 +19,7 @@ pre-commit:
       run: npx secretlint {staged_files}
     ruff:
       glob: "*.py"
-      run: python3 -m ruff check {staged_files} && python3 -m ruff format --check {staged_files}
+      run: sh scripts/py.sh -m ruff check {staged_files} && sh scripts/py.sh -m ruff format --check {staged_files}
 
 pre-push:
   commands:
@@ -32,4 +33,4 @@ pre-push:
     evals-harness:
       # Os testes do harness dos evals (sem gravação, sem rede). O eval em si
       # roda no CI: precisa das gravações em fixtures/llm.
-      run: python3 -m pytest evals/tests -q
+      run: sh scripts/py.sh -m pytest evals/tests -q

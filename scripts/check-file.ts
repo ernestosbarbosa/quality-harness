@@ -28,8 +28,9 @@ export function checksFor(filePath: string, root: string): Check[] {
   }
   if (PYTHON.test(rel)) {
     // ruff vem de evals/requirements.txt; sem ele instalado, o hook falha dizendo isso.
-    checks.push({ name: "ruff", command: ["python3", "-m", "ruff", "check", rel] });
-    checks.push({ name: "ruff-format", command: ["python3", "-m", "ruff", "format", "--check", rel] });
+    // scripts/py.sh usa o Python do .venv quando existe.
+    checks.push({ name: "ruff", command: ["sh", "scripts/py.sh", "-m", "ruff", "check", rel] });
+    checks.push({ name: "ruff-format", command: ["sh", "scripts/py.sh", "-m", "ruff", "format", "--check", rel] });
   }
   checks.push({ name: "segredos", command: ["npx", "secretlint", rel] });
   return checks;

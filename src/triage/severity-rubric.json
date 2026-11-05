@@ -1,0 +1,7 @@
+{
+  "blocker": "impede compra ou login para todos; sem contorno.",
+  "critical": "perda de dados, cobrança errada (a mais ou a menos, inclusive frete e desconto) ou falha para muitos usuários; contorno difícil.",
+  "major": "funcionalidade importante falha para parte dos usuários; há contorno.",
+  "minor": "comportamento errado com pouco impacto; contorno simples.",
+  "trivial": "estético ou de texto."
+}

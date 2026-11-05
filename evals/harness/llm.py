@@ -7,13 +7,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Protocol
 
+from .dotenv import environment
 from .golden import ROOT
 
 DEFAULT_FIXTURES_DIR = "fixtures/llm"
@@ -184,8 +184,8 @@ def provider_from_env(env: Mapping[str, str]) -> str:
 
 
 def settings_from_env(env: Mapping[str, str] | None = None) -> LlmSettings:
-    """Variável vazia vale como ausente: o CI passa inputs vazios como ""."""
-    env = os.environ if env is None else env
+    """Sem env, o ambiente por cima do .env, como na app. Variável vazia vale como ausente: o CI passa inputs vazios como ""."""
+    env = environment() if env is None else env
     mode = env.get("LLM_MODE") or "recorded"
     if mode not in MODES:
         raise ValueError(f'LLM_MODE inválido: "{mode}". Use recorded, live ou record.')
@@ -202,15 +202,39 @@ def settings_from_env(env: Mapping[str, str] | None = None) -> LlmSettings:
     )
 
 
+def missing_key_message(settings: LlmSettings) -> str | None:
+    """O que falta para chamar o modelo, ou None quando nada falta (o modo gravado nunca precisa de chave)."""
+    if settings.mode == "recorded" or settings.api_key:
+        return None
+    options = ", ".join(f"{name} ({provider['keyVar']})" for name, provider in PROVIDERS.items())
+    return (
+        f"LLM_MODE={settings.mode} com o provedor {settings.provider} precisa de {PROVIDERS[settings.provider]['keyVar']}. "
+        f"Provedores: {options}; escolha com LLM_PROVIDER. A chave vem do ambiente ou do .env."
+    )
+
+
+def is_auth_error(error: BaseException) -> bool:
+    """Chave recusada nos SDKs em Python: os dois põem o código HTTP em status_code."""
+    return getattr(error, "status_code", None) in (401, 403)
+
+
+def auth_failure_message(settings: LlmSettings, detail: str) -> str:
+    """Chave recusada pelo provedor: uma mensagem, com onde procurar, em vez de uma falha por caso."""
+    key_var = PROVIDERS[settings.provider]["keyVar"]
+    base_var = key_var.replace("_API_KEY", "_BASE_URL")
+    return (
+        f"O provedor {settings.provider} recusou a chave ({detail.strip()}). "
+        f"Confira {key_var} (inteira, sem aspas, ativa) e se {base_var} manda a chamada para outro endereço. "
+        "O eval parou na primeira chamada; nada foi gravado."
+    )
+
+
 def client_from_settings(settings: LlmSettings) -> LlmClient:
     if settings.mode == "recorded":
         return RecordedClient(settings.fixtures_dir)
-    if not settings.api_key:
-        options = ", ".join(f"{name} ({provider['keyVar']})" for name, provider in PROVIDERS.items())
-        raise ValueError(
-            f"LLM_MODE={settings.mode} com o provedor {settings.provider} precisa de {PROVIDERS[settings.provider]['keyVar']}. "
-            f"Provedores: {options}; escolha com LLM_PROVIDER."
-        )
+    problem = missing_key_message(settings)
+    if problem or not settings.api_key:
+        raise ValueError(problem)
     live = CLIENTS[settings.provider](settings.api_key, settings.model)
     return live if settings.mode == "live" else RecordingClient(live, settings.fixtures_dir, settings.model)
 

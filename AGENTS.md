@@ -10,20 +10,23 @@ Uma app de triagem de bugs com IA (`src/`) e o Quality Harness em volta dela, co
 
 ```bash
 npm run check       # lint, typecheck, segredos, audit e testes com cobertura; tem de passar antes de qualquer commit
-npm run check:all   # o mesmo, mais o lint e os testes dos evals em Python (pip install -r evals/requirements.txt)
+npm run check:all   # o mesmo, mais o lint, os testes do harness e os dois evals em Python (pip install -r evals/requirements.txt)
 ```
 
-Mudou o prompt (`src/triage/classify.ts`), o contrato ou o golden set? As gravações em `fixtures/llm` ficam velhas e o eval falha dizendo isso: grave de novo com `npm run llm:record` (precisa de `ANTHROPIC_API_KEY` ou `OPENAI_API_KEY`) e comite as gravações junto. Trocou de provedor ou de modelo? Regrave tudo: as gravações vêm de um modelo só, e `test/fixtures-llm.test.ts` falha se misturar. Os limites dos evals (`evals/harness/report.py`) só mudam com o motivo no commit.
+Mudou o prompt (`src/triage/classify.ts`), a régua (`src/triage/severity-rubric.json`), o juiz (`evals/harness/graders.py`), o contrato ou um dos conjuntos rotulados (`evals/golden/`)? As gravações em `fixtures/llm` ficam velhas e o eval falha dizendo isso: grave de novo com `npm run llm:record` (precisa de `ANTHROPIC_API_KEY` ou `OPENAI_API_KEY`, no ambiente ou no `.env`) e comite as gravações junto. Sem a chave na máquina, o workflow "Evals ao vivo" com `modo` = `record` grava e entrega a pasta como artefato. Trocou de provedor ou de modelo? Regrave tudo: as gravações vêm de um modelo só, e `test/fixtures-llm.test.ts` falha se misturar. Os limites dos evals (`evals/harness/report.py`) só mudam com o motivo no commit.
 
 Os mesmos gates rodam sozinhos no pre-commit e no pre-push (`lefthook.yml`), no CI e, no Claude Code, nos hooks (`.claude/settings.json`): o guarda de comandos antes de cada comando de shell e o verificador de arquivo depois de cada edição. A lista do que cada um barra está em `docs/fases/01-gates.md`. Não pule um gate com `LEFTHOOK=0` sem registrar o motivo no commit.
 
-Os testes nunca chamam a API: `LLM_MODE=recorded` é o padrão. Não mude isso em teste.
+Os testes nunca chamam a API: `LLM_MODE=recorded` é o padrão. Não mude isso em teste. Teste que sobe o eval num processo filho passa as chaves vazias, para um `.env` com chave de verdade não virar chamada paga (`evals/tests/test_fail_fast.py`).
+
+Cada chamada de `POST /triage` deixa um trace (`TRACE_FILE`), e o scorecard do PR (job `scorecard`) soma gates, cobertura, evals e operação. O trace nunca guarda o texto do relato.
 
 ## Convenções
 
 - Documentação, comentários e mensagens de erro em português; identificadores, nomes de arquivo e commits em inglês. Vale para o TypeScript e para o Python.
 - Nada de segredo no código nem em arquivo versionado. As chaves das APIs vivem no ambiente, em `.env` (ignorado) e em GitHub Secrets.
 - O que o modelo devolve é dado, não instrução: passa por `ClassificationSchema` antes de qualquer uso.
+- Lista que existe em dois lugares (TypeScript e Python) vive num arquivo só, lido pelos dois (`src/llm/providers.json`, `src/triage/severity-rubric.json`), ou tem um teste que confere os dois (`.env`, chave das gravações).
 - Todo comportamento novo entra com teste no mesmo commit.
 - A `main` só muda por PR com os gates verdes; nunca por push direto nem forçado.
 
