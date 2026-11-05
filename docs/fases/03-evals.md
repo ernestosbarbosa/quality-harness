@@ -72,7 +72,23 @@ A regra: o limite fica um caso abaixo da pior rodada. Com 15 casos, cada um vale
 
 O juiz é a exceção. Deu 4,93 nas quatro rodadas, com nota 5 em 14 dos 15 casos: está no teto, e um limite colado no teto vira alarme falso na primeira nota 4 a mais. 4,5 pega uma queda larga, perto de sete notas caindo. O conserto de verdade é outro: calibrar o juiz contra motivos avaliados à mão, porque hoje ele é o mesmo modelo que escreveu o motivo, julgando a si mesmo.
 
-Os limites saíram do prompt anterior; a mudança da régua só mexe em `critical`. A gravação nova é a quinta rodada: se ela ficar abaixo de algum limite, a calibração volta a esta página. Trocou de provedor ou de modelo, calibra de novo.
+### A quinta rodada
+
+Os limites saíram do prompt anterior. A gravação feita depois da régua nova (commit `2b67ef2`) é a quinta rodada, e a primeira com o prompt de hoje:
+
+| Métrica | Quinta rodada | Limite |
+| --- | --- | --- |
+| `schema_valid` | 100% | 100% |
+| `severity_exact` | 93% | 73% |
+| `severity_adjacent` | 100% | 93% |
+| `component_match` | 93% | 86% |
+| `judge_mean` | 5,0 | 4,5 |
+
+O erro sistemático sumiu: `frete-gratis-abaixo-minimo` saiu `critical`, e o motivo agora diz "cobrança errada do frete gera prejuízo financeiro direto". Os dois erros que sobraram são do tipo que o limite absorve: `checkout-safari` saiu `blocker`, um nível ao lado (duas vezes em cinco rodadas), e o componente de `pix-aguardando` saiu `checkout` (três vezes em cinco).
+
+O juiz deu 5 nos quinze casos, inclusive no `checkout-safari`, cujo motivo diz "sem contorno conhecido" sobre um relato que diz "No Chrome funciona". O segundo critério do juiz é justamente não inventar fato. É a prova concreta de que ele está no teto e precisa ser calibrado contra motivos avaliados à mão.
+
+Os limites não subiram com esta rodada, e de propósito: uma rodada só não calibra limite. O que ela prova é o método. Corrigir a causa, a régua, resolveu o que nenhum limite resolveria. Para subir os limites com o prompt novo, o caminho é o mesmo: mais rodadas ao vivo, e o limite um caso abaixo da pior delas. Trocou de provedor ou de modelo, calibra de novo.
 
 ## Três modos, uma gravação
 
