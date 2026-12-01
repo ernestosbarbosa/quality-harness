@@ -47,8 +47,8 @@ flowchart TB
 | --- | --- | --- |
 | [0. Base](docs/fases/00-base.md) | App de triagem, testes, lint, typecheck, CI verde, modo gravado do LLM | feita |
 | [1. Gates](docs/fases/01-gates.md) | Pre-commit e pre-push, cobertura por arquivo que bloqueia, teste sem asserção barrado, segredos, protect-main, comando destrutivo, audit; o PR gerado por IA barrado (`ai/priority-score`) | feita |
-| 2. Regras | AGENTS.md com regras nascidas de falhas, hooks do Claude Code | próxima |
-| 3. Evals | Golden set, graders determinísticos e LLM-juiz, limites no CI, Python | a fazer |
+| [2. Regras](docs/fases/02-regras.md) | AGENTS.md com cinco regras nascidas de falhas, cada uma com o seu gate; hooks do Claude Code (guarda de comandos antes, lint, typecheck e segredos depois de cada edição); a skill `registrar-falha` | feita |
+| 3. Evals | Golden set, graders determinísticos e LLM-juiz, limites no CI, Python | próxima |
 | 4. Scorecard | Trace por execução, custo, latência, scorecard comentado no PR | a fazer |
 
 Cada fase tem uma página em `docs/fases/` dizendo o que foi feito, por quê e como conferir.
@@ -58,7 +58,7 @@ Cada fase tem uma página em `docs/fases/` dizendo o que foi feito, por quê e c
 ```bash
 npm ci               # instala as dependências e os hooks de git (lefthook)
 cp .env.example .env
-npm run check        # lint, typecheck, segredos e testes com cobertura: os gates
+npm run check        # lint, typecheck, segredos, audit e testes com cobertura: os gates
 npm run dev          # http://localhost:3000
 ```
 
