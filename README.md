@@ -6,7 +6,7 @@ A tese do laboratório: **cada erro que a IA comete é um gate que ainda não ex
 
 ## Quem mantém
 
-Eu sou o Ernesto Barbosa, QA desde 2010. Criei e conduzo a Rise Tech, e este laboratório é onde eu ponho o método à prova: um agente abre os pull requests, e eu desenho os gates que barram o que passaria no review.
+Eu sou o Ernesto Barbosa, QA desde 2010. Criei e conduzo a Mentoria Rise Tech, e este laboratório é onde eu ponho o método à prova: um agente abre os pull requests, e eu desenho os gates que barram o que passaria no review.
 
 Quer saber quais gates faltam no seu time e por onde começar? O [diagnóstico gratuito](https://risetech.ernestobarbosa.com.br/diagnostico-qa?utm_source=github&utm_medium=perfil&utm_campaign=turma-fundadora&utm_content=readme-lab) leva sete minutos.
 
