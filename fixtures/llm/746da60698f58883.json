@@ -1,0 +1,17 @@
+{
+  "key": "746da60698f58883",
+  "provider": "openai",
+  "model": "gpt-4.1-mini",
+  "request": {
+    "system": "Você avalia a triagem de relatos de bug feita por um sistema.\nDê uma nota de 1 a 5 para o MOTIVO (rationale) que o sistema escreveu, considerando só isto:\n- O motivo é coerente com a severidade que o sistema escolheu?\n- O motivo cita fatos que estão no relato (quem é afetado, se há contorno), sem inventar?\n- O motivo é curto e claro?\nResponda APENAS com o número, de 1 a 5.",
+    "user": "Relato:\nTítulo: Segunda foto de alguns produtos não carrega\nDescrição: Em cerca de 30 produtos da categoria Bolsas, a segunda imagem da galeria dá erro 404. A primeira foto e a compra funcionam.\n\nSeveridade escolhida pelo sistema: minor\nMotivo escrito pelo sistema: A segunda imagem da galeria de alguns produtos não carrega (erro 404), mas a primeira imagem aparece e a compra funciona normalmente, impactando a experiência visual sem impedir a funcionalidade.\n\nNota de 1 a 5:",
+    "maxTokens": 5
+  },
+  "response": {
+    "text": "5",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "inputTokens": 228,
+    "outputTokens": 1
+  },
+  "recordedAt": "2026-11-04T17:21:42.966955Z"
+}

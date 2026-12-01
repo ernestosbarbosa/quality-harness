@@ -1,0 +1,17 @@
+{
+  "key": "861f449a1665ed48",
+  "provider": "openai",
+  "model": "gpt-4.1-mini",
+  "request": {
+    "system": "Você avalia a triagem de relatos de bug feita por um sistema.\nDê uma nota de 1 a 5 para o MOTIVO (rationale) que o sistema escreveu, considerando só isto:\n- O motivo é coerente com a severidade que o sistema escolheu?\n- O motivo cita fatos que estão no relato (quem é afetado, se há contorno), sem inventar?\n- O motivo é curto e claro?\nResponda APENAS com o número, de 1 a 5.",
+    "user": "Relato:\nTítulo: Pedido pago com Pix fica em 'aguardando pagamento'\nDescrição: O banco confirma o Pix, o cliente recebe o comprovante, mas o pedido não muda de status e não é enviado. Acontece com todos os pedidos Pix desde ontem à noite; cartão funciona normalmente.\n\nSeveridade escolhida pelo sistema: critical\nMotivo escrito pelo sistema: Pedidos pagos via Pix não são atualizados para envio, causando falha na remessa e afetando todos os usuários que usam Pix; há impacto direto na entrega e na confiança dos clientes.\n\nNota de 1 a 5:",
+    "maxTokens": 5
+  },
+  "response": {
+    "text": "5",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "inputTokens": 242,
+    "outputTokens": 1
+  },
+  "recordedAt": "2026-11-04T17:21:24.605869Z"
+}
