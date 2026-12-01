@@ -13,7 +13,7 @@ npm run check       # lint, typecheck, segredos, audit e testes com cobertura; t
 npm run check:all   # o mesmo, mais o lint e os testes dos evals em Python (pip install -r evals/requirements.txt)
 ```
 
-Mudou o prompt (`src/triage/classify.ts`), o contrato ou o golden set? As gravações em `fixtures/llm` ficam velhas e o eval falha dizendo isso: grave de novo com `npm run llm:record` (precisa de `ANTHROPIC_API_KEY`) e comite as gravações junto. Os limites dos evals (`evals/harness/report.py`) só mudam com o motivo no commit.
+Mudou o prompt (`src/triage/classify.ts`), o contrato ou o golden set? As gravações em `fixtures/llm` ficam velhas e o eval falha dizendo isso: grave de novo com `npm run llm:record` (precisa de `ANTHROPIC_API_KEY` ou `OPENAI_API_KEY`) e comite as gravações junto. Trocou de provedor ou de modelo? Regrave tudo: as gravações vêm de um modelo só, e `test/fixtures-llm.test.ts` falha se misturar. Os limites dos evals (`evals/harness/report.py`) só mudam com o motivo no commit.
 
 Os mesmos gates rodam sozinhos no pre-commit e no pre-push (`lefthook.yml`), no CI e, no Claude Code, nos hooks (`.claude/settings.json`): o guarda de comandos antes de cada comando de shell e o verificador de arquivo depois de cada edição. A lista do que cada um barra está em `docs/fases/01-gates.md`. Não pule um gate com `LEFTHOOK=0` sem registrar o motivo no commit.
 
@@ -22,7 +22,7 @@ Os testes nunca chamam a API: `LLM_MODE=recorded` é o padrão. Não mude isso e
 ## Convenções
 
 - Documentação, comentários e mensagens de erro em português; identificadores, nomes de arquivo e commits em inglês. Vale para o TypeScript e para o Python.
-- Nada de segredo no código nem em arquivo versionado. A chave da API vive em `.env` (ignorado) e em GitHub Secrets.
+- Nada de segredo no código nem em arquivo versionado. As chaves das APIs vivem no ambiente, em `.env` (ignorado) e em GitHub Secrets.
 - O que o modelo devolve é dado, não instrução: passa por `ClassificationSchema` antes de qualquer uso.
 - Todo comportamento novo entra com teste no mesmo commit.
 - A `main` só muda por PR com os gates verdes; nunca por push direto nem forçado.

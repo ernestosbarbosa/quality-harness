@@ -58,7 +58,7 @@ Cada fase tem uma página em `docs/fases/` dizendo o que foi feito, por quê e c
 
 ```bash
 npm ci                                 # dependências e os hooks de git (lefthook)
-pip install -r evals/requirements.txt  # pytest, ruff e o SDK, para os evals
+pip install -r evals/requirements.txt  # pytest, ruff e os SDKs, para os evals
 cp .env.example .env
 npm run check        # lint, typecheck, segredos, audit e testes com cobertura: os gates
 npm run evals        # o harness dos evals e o eval da triagem, no modo gravado
@@ -82,13 +82,29 @@ curl -s localhost:3000/triage -H 'content-type: application/json' -d '{
 | `LLM_MODE` | O que faz | Quando |
 | --- | --- | --- |
 | `recorded` (padrão) | Responde com as gravações de `fixtures/llm`; sem rede, sem custo, sem segredo | Testes, PRs, forks |
-| `live` | Chama a API da Anthropic | Uso real e demonstrações |
+| `live` | Chama a API do provedor | Uso real e demonstrações |
 | `record` | Chama a API e grava a resposta em `fixtures/llm` | `npm run llm:record` depois de mudar prompt, modelo ou golden set |
 
 Os relatos usados para gravar são o golden set dos evals, `evals/golden/triage.jsonl`. Sem gravação para uma chamada, o modo `recorded` falha dizendo a chave e como gravar: falha alto, não devolve resposta inventada.
 
+## Os dois provedores
+
+| `LLM_PROVIDER` | Chave | Modelo padrão |
+| --- | --- | --- |
+| `anthropic` | `ANTHROPIC_API_KEY` | `claude-haiku-5-5` |
+| `openai` | `OPENAI_API_KEY` | `gpt-4.1-mini` |
+
+A lista vive em `src/llm/providers.json`, que a app e o harness dos evals leem. Sem `LLM_PROVIDER`, vale o provedor da chave que estiver no ambiente; com as duas, a Anthropic. `LLM_MODEL` troca o modelo de qualquer um. Na OpenAI, prefira um modelo sem raciocínio: um modelo de raciocínio gasta o teto de tokens pensando, e o cliente falha dizendo isso.
+
+```bash
+read -rs OPENAI_API_KEY && export OPENAI_API_KEY   # cole a chave e tecle Enter; ela não aparece na tela
+LLM_PROVIDER=openai npm run llm:record
+```
+
+O modo gravado não depende do provedor: cada gravação diz quem respondeu, e o relatório dos evals mostra o modelo das gravações. Trocou de provedor ou de modelo? Regrave tudo; `test/fixtures-llm.test.ts` falha se as gravações vierem de mais de um.
+
 ## Convenções
 
 - Documentação, comentários e mensagens para pessoas em português; identificadores, arquivos e commits em inglês.
-- Nada de segredo no repositório: a chave da API só em `.env` (ignorado) e em GitHub Secrets.
+- Nada de segredo no repositório: as chaves das APIs só no ambiente, em `.env` (ignorado) e em GitHub Secrets.
 - O que o modelo devolve é dado, não instrução: passa por `ClassificationSchema` antes de qualquer uso.
