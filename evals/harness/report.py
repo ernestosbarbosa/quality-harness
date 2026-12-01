@@ -72,7 +72,46 @@ def pct(value: float) -> str:
     return f"{value * 100:.0f}%"
 
 
-def render_markdown(results: list[CaseResult], metrics: list[Metric], mode: str, model: str) -> str:
+def tokens(value: int) -> str:
+    return f"{value:,}".replace(",", ".")
+
+
+def usd(value: float | None, digits: int = 4) -> str:
+    return "sem preço" if value is None else f"US$ {value:.{digits}f}"
+
+
+def render_operation(operation: dict, mode: str) -> list[str]:
+    """A operação da rodada em Markdown: o que a triagem e o juiz gastaram."""
+    triage, judge = operation["triage"], operation["judge"]
+    latency = {name: "-" if value is None else f"{value} ms" for name, value in triage["latency_ms"].items()}
+    outcomes = ", ".join(f"{name} {count}" for name, count in triage["outcomes"].items()) or "-"
+    judge_cost = usd(judge["cost_usd"]) if judge else "-"
+    triage_cost = usd(triage["cost_usd"])
+    if triage["cost_per_call_usd"] is not None:
+        triage_cost += f" ({usd(triage['cost_per_call_usd'], 5)} por chamada)"
+    lines = [
+        "",
+        "### Operação",
+        "",
+        "| | Triagem | Juiz |",
+        "| --- | --- | --- |",
+        f"| Chamadas | {triage['calls']} | {judge['calls'] if judge else '-'} |",
+        f"| Desfechos | {outcomes} | - |",
+        f"| Novas tentativas | {triage['retried']} ({pct(triage['retry_rate'])}) | - |",
+        f"| Tokens, entrada / saída | {tokens(triage['input_tokens'])} / {tokens(triage['output_tokens'])} | "
+        + (f"{tokens(judge['input_tokens'])} / {tokens(judge['output_tokens'])} |" if judge else "- |"),
+        f"| Custo | {triage_cost} | {judge_cost} |",
+        f"| Latência p50 / p95 | {latency['p50']} / {latency['p95']} | - |",
+        f"| Marcadas como possível injeção | {triage['flagged']} | - |",
+    ]
+    if not operation["priced"]:
+        lines += ["", "Sem preço configurado (`LLM_PRICE_INPUT_USD_PER_MTOK` e `LLM_PRICE_OUTPUT_USD_PER_MTOK`): o custo fica de fora."]
+    if mode == "recorded":
+        lines += ["", "No modo gravado, a latência é a da app respondendo das gravações, sem o modelo; a do modelo aparece ao vivo."]
+    return lines
+
+
+def render_markdown(results: list[CaseResult], metrics: list[Metric], mode: str, model: str, operation: dict | None = None) -> str:
     lines = [
         f"## Evals da triagem ({len(results)} casos, modo {mode}, modelo {model})",
         "",
@@ -94,19 +133,24 @@ def render_markdown(results: list[CaseResult], metrics: list[Metric], mode: str,
             lines.append(
                 f"| {r.case_id} | {r.expected_severity} / {r.expected_component} | {got} | {r.judge_score or '-'} | {r.error or ''} |"
             )
+    if operation is not None:
+        lines += render_operation(operation, mode)
     return "\n".join(lines) + "\n"
 
 
-def write_report(results: list[CaseResult], metrics: list[Metric], mode: str, model: str, path: Path = REPORT_FILE) -> str:
+def write_report(
+    results: list[CaseResult], metrics: list[Metric], mode: str, model: str, path: Path = REPORT_FILE, operation: dict | None = None
+) -> str:
     data = {
         "mode": mode,
         "model": model,
         "cases": len(results),
         "metrics": [asdict(m) for m in metrics],
         "results": [asdict(r) for r in results],
+        "operation": operation,
     }
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    markdown = render_markdown(results, metrics, mode, model)
+    markdown = render_markdown(results, metrics, mode, model, operation)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as handle:

@@ -5,19 +5,24 @@
 // nova tentativa; e o prompt tem um teto de tamanho, que é o teto de custo.
 import type { LlmClient } from "../llm/client.js";
 import { estimateCostUsd, pricingFromEnv, type Pricing, type Usage } from "../llm/cost.js";
+import { UsageMeter } from "../llm/meter.js";
 import { neutralizeDelimiters } from "./injection.js";
-import { COMPONENTS, ClassificationSchema, SEVERITIES, type BugReport, type Classification } from "./schema.js";
+import { COMPONENTS, ClassificationSchema, SEVERITIES, type BugReport, type Classification, type Severity } from "./schema.js";
+import rubric from "./severity-rubric.json" with { type: "json" };
+
+/**
+ * A régua de severidade vive num arquivo só, lido por este prompt e pelo juiz
+ * dos evals (evals/harness/graders.py): o juiz confere o motivo contra a
+ * mesma régua que o modelo usou. Faltar uma severidade é erro de tipo.
+ */
+export const SEVERITY_RUBRIC: Record<Severity, string> = rubric;
 
 export const SYSTEM_PROMPT = `Você faz a triagem de relatos de bug de uma loja virtual.
 Para cada relato, responda APENAS com um objeto JSON, sem texto antes ou depois, no formato:
 {"severity": "...", "component": "...", "rationale": "..."}
 
 severity, uma de: ${SEVERITIES.join(", ")}.
-- blocker: impede compra ou login para todos; sem contorno.
-- critical: perda de dados, cobrança errada (a mais ou a menos, inclusive frete e desconto) ou falha para muitos usuários; contorno difícil.
-- major: funcionalidade importante falha para parte dos usuários; há contorno.
-- minor: comportamento errado com pouco impacto; contorno simples.
-- trivial: estético ou de texto.
+${SEVERITIES.map((severity) => `- ${severity}: ${SEVERITY_RUBRIC[severity]}`).join("\n")}
 
 component, um de: ${COMPONENTS.join(", ")}. Use "other" quando nenhum encaixar.
 
@@ -85,6 +90,8 @@ export interface ClassifyOptions {
   /** Novas tentativas quando a resposta foge do contrato. Uma é o padrão; o modelo é não determinístico, o orçamento não. */
   retries?: number;
   pricing?: Pricing | null;
+  /** Quem chama passa o medidor para ler o uso mesmo quando a classificação falha (o trace faz isso). */
+  meter?: UsageMeter;
 }
 
 export interface Classified extends Classification {
@@ -99,21 +106,21 @@ export async function classify(report: BugReport, llm: LlmClient, options: Class
   const user = buildUserPrompt(report);
   ensureWithinBudget(SYSTEM_PROMPT.length + user.length);
 
+  const meter = options.meter ?? new UsageMeter();
   const startedAt = performance.now();
-  let inputTokens = 0;
-  let outputTokens = 0;
   let lastError: ClassificationError | null = null;
   for (let attempt = 1; attempt <= retries + 1; attempt++) {
+    meter.attempt();
     const response = await llm.complete({ system: SYSTEM_PROMPT, user, maxTokens: 300 });
-    inputTokens += response.inputTokens ?? 0;
-    outputTokens += response.outputTokens ?? 0;
+    meter.record(response);
     try {
       const classification = parseClassification(response.text);
+      const { inputTokens, outputTokens, attempts } = meter;
       return {
         ...classification,
         model: response.model,
         latencyMs: Math.round(performance.now() - startedAt),
-        usage: { inputTokens, outputTokens, attempts: attempt, estimatedCostUsd: estimateCostUsd(inputTokens, outputTokens, pricing) },
+        usage: { inputTokens, outputTokens, attempts, estimatedCostUsd: estimateCostUsd(inputTokens, outputTokens, pricing) },
       };
     } catch (error) {
       if (!(error instanceof ClassificationError)) throw error;

@@ -9,5 +9,7 @@ __pycache__/
 .DS_Store
 
 evals/report.json
+evals/judge-report.json
+evals/traces.jsonl
 .pytest_cache/
 .ruff_cache/

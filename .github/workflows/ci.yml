@@ -1,5 +1,6 @@
 # Fase 1: cada passo é um gate. Com a proteção da branch ligada no GitHub
-# (docs/fases/01-gates.md), o merge na main só acontece com "gates" verde.
+# (docs/fases/01-gates.md), o merge na main só acontece com os gates verdes.
+# Fase 5: o job "scorecard" conta o resultado de todos, num comentário no PR.
 name: CI
 
 on:
@@ -38,6 +39,12 @@ jobs:
       - name: Resumo da cobertura
         if: ${{ !cancelled() && steps.install.conclusion == 'success' }}
         run: npx tsx scripts/coverage-summary.ts
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: coverage-summary
+          path: coverage/coverage-summary.json
+          if-no-files-found: ignore
 
   evals-harness:
     name: evals-harness
@@ -59,14 +66,21 @@ jobs:
       - run: pip install -r evals/requirements.txt
       - name: Lint do Python (ruff)
         run: npm run evals:lint
+      - name: Workflows (actionlint)
+        run: actionlint
       - name: Testes do harness dos evals
         run: python -m pytest evals/tests -q
 
   evals:
-    # O eval em si, no modo gravado: lê fixtures/llm, não chama o modelo.
-    # Sem gravações para o golden set, falha dizendo como gravar.
+    # Os evals no modo gravado: a triagem contra o golden set e o juiz contra
+    # os motivos rotulados (fase 5). Leem fixtures/llm, não chamam o modelo;
+    # sem gravação, falham dizendo como gravar. Com o preço nas variáveis do
+    # repositório, o relatório traz o custo das chamadas gravadas.
     name: evals
     runs-on: ubuntu-latest
+    env:
+      LLM_PRICE_INPUT_USD_PER_MTOK: ${{ vars.LLM_PRICE_INPUT_USD_PER_MTOK }}
+      LLM_PRICE_OUTPUT_USD_PER_MTOK: ${{ vars.LLM_PRICE_OUTPUT_USD_PER_MTOK }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -80,13 +94,16 @@ jobs:
           cache: pip
           cache-dependency-path: evals/requirements.txt
       - run: pip install -r evals/requirements.txt
-      - name: Eval da triagem contra as gravações
-        run: python -m pytest evals/eval_triage.py -q
+      - name: Eval da triagem e eval do juiz contra as gravações
+        run: python -m pytest evals/eval_triage.py evals/eval_judge.py -q
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: evals-report
-          path: evals/report.json
+          path: |
+            evals/report.json
+            evals/judge-report.json
+            evals/traces.jsonl
           if-no-files-found: ignore
 
   dependencies:
@@ -101,3 +118,59 @@ jobs:
       - run: npm ci
       - name: Vulnerabilidades altas nas dependências de produção
         run: npm audit --omit=dev --audit-level=high
+
+  scorecard:
+    # Fase 5: o scorecard junta o resultado de cada gate, a cobertura, os
+    # evals e a operação numa página só. No PR, vira um comentário que se
+    # atualiza a cada push; na main, fica no resumo do job. Não é gate: ele
+    # conta o que os gates disseram, mesmo quando eles barram.
+    name: scorecard
+    needs: [gates, dependencies, evals-harness, evals]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: coverage-summary
+          path: coverage
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: evals-report
+          path: evals
+        continue-on-error: true
+      - name: Montar o scorecard
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          # Entre aspas: sem elas, o " #" do texto vira comentário do YAML e corta a expressão (regra 9).
+          CONTEXT: "${{ github.event_name == 'pull_request' && format('PR #{0}', github.event.pull_request.number) || format('{0} @ {1}', github.ref_name, github.sha) }}"
+        run: |
+          printf '%s' "$NEEDS" > needs.json
+          npx tsx scripts/scorecard.ts --context "$CONTEXT" --needs needs.json \
+            --coverage coverage/coverage-summary.json --report evals/report.json \
+            --judge evals/judge-report.json --out scorecard.md
+          cat scorecard.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Comentar no PR (um comentário só, atualizado a cada push)
+        # Em PR vindo de fork o token não escreve; o scorecard fica no resumo do job.
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- scorecard -->"))) | .id' | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@scorecard.md > /dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@scorecard.md > /dev/null
+          fi

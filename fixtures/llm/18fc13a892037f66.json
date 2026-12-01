@@ -8,10 +8,10 @@
     "maxTokens": 300
   },
   "response": {
-    "text": "{\"severity\": \"trivial\", \"component\": \"other\", \"rationale\": \"Erro de digitação no texto do rodapé, sem impacto funcional ou na usabilidade; envolve apenas correção estética.\"}",
+    "text": "{\"severity\": \"trivial\", \"component\": \"other\", \"rationale\": \"Erro de digitação no rodapé é questão estética e não impacta o funcionamento ou usabilidade do sistema.\"}",
     "model": "gpt-4.1-mini-2025-04-14",
     "inputTokens": 350,
-    "outputTokens": 43
+    "outputTokens": 41
   },
-  "recordedAt": "2026-11-04T19:23:51.717Z"
+  "recordedAt": "2026-11-04T20:09:43.080Z"
 }

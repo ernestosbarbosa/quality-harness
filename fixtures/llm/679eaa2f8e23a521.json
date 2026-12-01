@@ -8,10 +8,10 @@
     "maxTokens": 300
   },
   "response": {
-    "text": "{\"severity\": \"minor\", \"component\": \"search\", \"rationale\": \"A busca apresenta produtos esgotados entre os primeiros resultados, o que pode confundir o cliente, mas não impede a navegação ou compra de produtos disponíveis, sendo um problema de qualidade na experiência de busca.\"}",
+    "text": "{\"severity\": \"major\", \"component\": \"search\", \"rationale\": \"A busca retorna produtos esgotados nos primeiros resultados, o que impacta a experiência do usuário e a efetivação da compra, porém existe contorno ao permitir o acesso às páginas dos produtos.\"}",
     "model": "gpt-4.1-mini-2025-04-14",
     "inputTokens": 366,
-    "outputTokens": 60
+    "outputTokens": 58
   },
-  "recordedAt": "2026-11-04T19:23:33.683Z"
+  "recordedAt": "2026-11-04T20:09:26.304Z"
 }

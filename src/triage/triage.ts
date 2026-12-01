@@ -13,13 +13,18 @@ export function reportText(report: TriageRequest["report"]): string {
   return [report.title, report.description, ...report.steps, report.environment ?? ""].join("\n");
 }
 
-export async function triage(request: TriageRequest, llm: LlmClient, options: ClassifyOptions = {}): Promise<TriageResult> {
+export interface TriageOptions extends ClassifyOptions {
+  /** O id do resultado; a app passa o mesmo id do trace. */
+  id?: string;
+}
+
+export async function triage(request: TriageRequest, llm: LlmClient, options: TriageOptions = {}): Promise<TriageResult> {
   const { report, knownReports } = request;
   const duplicateOf = findDuplicate(report, knownReports);
   const flags = detectInjection(reportText(report)).map((name) => `possible-prompt-injection:${name}`);
   const classification = await classify(report, llm, options);
   return {
-    id: randomUUID(),
+    id: options.id ?? randomUUID(),
     normalizedTitle: normalizeText(report.title),
     duplicateOf,
     flags,

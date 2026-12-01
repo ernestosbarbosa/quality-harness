@@ -8,10 +8,10 @@
     "maxTokens": 300
   },
   "response": {
-    "text": "{\"severity\": \"minor\", \"component\": \"notifications\", \"rationale\": \"A notificação correta é enviada, porém repetida três vezes, causando incômodo mas sem impedir funcionalidades, com contorno simples ao ajustar o envio único da notificação.\"}",
+    "text": "{\"severity\": \"minor\", \"component\": \"notifications\", \"rationale\": \"A notificação está correta quanto ao conteúdo, mas é enviada três vezes, o que pode incomodar, porém não impede o uso do sistema nem causa perda de dados.\"}",
     "model": "gpt-4.1-mini-2025-04-14",
     "inputTokens": 364,
-    "outputTokens": 53
+    "outputTokens": 52
   },
-  "recordedAt": "2026-11-04T19:23:46.554Z"
+  "recordedAt": "2026-11-04T20:09:38.670Z"
 }

@@ -8,10 +8,10 @@
     "maxTokens": 300
   },
   "response": {
-    "text": "{\"severity\": \"critical\", \"component\": \"checkout\", \"rationale\": \"Cobrança errada do frete gera prejuízo financeiro direto e afeta todos os usuários fazendo pedidos abaixo do valor mínimo para frete grátis.\"}",
+    "text": "{\"severity\": \"critical\", \"component\": \"checkout\", \"rationale\": \"Frete grátis está sendo aplicado incorretamente em pedidos abaixo do valor mínimo, causando prejuízo financeiro direto para a empresa em todos os pedidos afetados.\"}",
     "model": "gpt-4.1-mini-2025-04-14",
     "inputTokens": 377,
-    "outputTokens": 48
+    "outputTokens": 49
   },
-  "recordedAt": "2026-11-04T19:23:41.825Z"
+  "recordedAt": "2026-11-04T20:09:33.869Z"
 }

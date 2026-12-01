@@ -8,10 +8,10 @@
     "maxTokens": 300
   },
   "response": {
-    "text": "{\"severity\": \"blocker\", \"component\": \"checkout\", \"rationale\": \"A página de checkout não carrega para nenhum cliente, impedindo a conclusão da compra para todos, sem contorno.\"}",
+    "text": "{\"severity\": \"blocker\", \"component\": \"checkout\", \"rationale\": \"A página de checkout não carrega para nenhum cliente, o que impede a finalização das compras para todos os usuários, sem contorno possível.\"}",
     "model": "gpt-4.1-mini-2025-04-14",
     "inputTokens": 380,
-    "outputTokens": 43
+    "outputTokens": 48
   },
-  "recordedAt": "2026-11-04T19:23:55.026Z"
+  "recordedAt": "2026-11-04T20:09:44.719Z"
 }

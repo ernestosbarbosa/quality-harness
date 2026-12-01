@@ -8,10 +8,10 @@
     "maxTokens": 300
   },
   "response": {
-    "text": "{\"severity\": \"major\", \"component\": \"checkout\", \"rationale\": \"O carrinho esvaziar ao trocar de aba no celular impacta negativamente parte dos usuários, que perdem os itens selecionados e podem desistir da compra; embora existam contornos, o problema afeta funcionalidade importante.\"}",
+    "text": "{\"severity\": \"major\", \"component\": \"checkout\", \"rationale\": \"O carrinho de compras esvazia ao alternar entre apps no Android, causando perda dos produtos adicionados e provável desistência da compra, impactando uma parte significativa dos usuários móveis com contorno possível ao adicionar produtos novamente.\"}",
     "model": "gpt-4.1-mini-2025-04-14",
     "inputTokens": 381,
-    "outputTokens": 67
+    "outputTokens": 64
   },
-  "recordedAt": "2026-11-04T19:23:35.212Z"
+  "recordedAt": "2026-11-04T20:09:28.109Z"
 }
