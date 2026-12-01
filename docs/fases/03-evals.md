@@ -74,7 +74,7 @@ O juiz é a exceção. Deu 4,93 nas quatro rodadas, com nota 5 em 14 dos 15 caso
 
 ### A quinta rodada
 
-Os limites saíram do prompt anterior. A gravação feita depois da régua nova (commit `2b67ef2`) é a quinta rodada, e a primeira com o prompt de hoje:
+Os limites saíram do prompt anterior. A gravação feita depois da régua nova (commit `37d29f3`) é a quinta rodada, e a primeira com o prompt de hoje:
 
 | Métrica | Quinta rodada | Limite |
 | --- | --- | --- |

@@ -21,7 +21,7 @@ flowchart LR
 
 | # | Regra | De onde veio | Gate |
 | --- | --- | --- | --- |
-| 1 | Todo teste tem um `expect` que confere o comportamento; função com branches, um caso por branch | PR #1: dois testes de IA sem asserção, 60% de branches | `vitest/expect-expect`; cobertura por arquivo |
+| 1 | Todo teste tem um `expect` que confere o comportamento; função com branches, um caso por branch | PR #1: dois testes de IA sem asserção, 84,61% de branches | `vitest/expect-expect`; cobertura por arquivo |
 | 2 | Asserção fora de `if`, `try` e `catch` | `test/classify.test.ts`: `expect` dentro de `catch` | `vitest/no-conditional-expect` |
 | 3 | Dependência passa por `npm run audit` antes do commit | Primeiro push: zod 3 com aviso alto passou local, o CI barrou | Job `dependências`; `audit` em `check` |
 | 4 | Ferramenta de gate com versão exata | `@vitest/eslint-plugin@^1.5` pulou para uma versão que exige TypeScript 6 | `test/gates-pinned.test.ts` |
