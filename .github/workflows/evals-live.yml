@@ -13,7 +13,9 @@ name: Evals ao vivo
 
 on:
   schedule:
-    - cron: "17 11 * * 1"
+    # Segunda, 06:17 em Brasília (09:17 UTC): a página da semana chega antes
+    # do expediente.
+    - cron: "17 9 * * 1"
   workflow_dispatch:
     inputs:
       provider:
