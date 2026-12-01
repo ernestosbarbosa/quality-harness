@@ -55,6 +55,14 @@ describe("POST /triage", () => {
     expect(body.duplicateOf).toBeNull();
   });
 
+  it("relato mínimo, sem passos nem ambiente: sem sinais, uso registrado", async () => {
+    const res = await post(createApp(stubLlm(validReply)), { report: { title: "Checkout não carrega", description: "Tela branca para todo mundo." } });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as TriageResult;
+    expect(body.flags).toEqual([]);
+    expect(body.usage).toEqual({ inputTokens: 10, outputTokens: 5, attempts: 1, estimatedCostUsd: null });
+  });
+
   it("devolve 500 com a causa quando o cliente de LLM falha", async () => {
     const broken = { name: "broken", complete: () => Promise.reject(new Error("Sem gravação para esta chamada")) };
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);

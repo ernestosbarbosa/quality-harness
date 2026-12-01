@@ -23,7 +23,8 @@ export default tseslint.config(
       ...vitest.configs.recommended.rules,
       // Teste sem `expect` roda, passa e não verifica nada. É o caso clássico
       // de teste gerado por IA: cobre a linha, não cobre o comportamento.
-      "vitest/expect-expect": "error",
+      // `fc.assert` (fast-check) é uma asserção: roda a propriedade e lança na primeira falha.
+      "vitest/expect-expect": ["error", { assertFunctionNames: ["expect", "fc.assert"] }],
       // `.only` esquecido desliga o resto da suíte; `.skip` esconde falha.
       "vitest/no-focused-tests": "error",
       "vitest/no-disabled-tests": "error",
