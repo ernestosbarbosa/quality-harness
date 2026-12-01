@@ -1,0 +1,131 @@
+# O eval contra o modelo de verdade: a triagem contra o golden set e o juiz
+# contra os motivos rotulados. Roda toda segunda, à mão, e quando o prompt, a
+# régua ou o golden set mudam na main. Precisa de um dos segredos
+# ANTHROPIC_API_KEY ou OPENAI_API_KEY (Settings → Secrets and variables →
+# Actions). Com os dois, vale a Anthropic, a menos que a variável do
+# repositório LLM_PROVIDER diga openai. Em fork não roda: sem segredo.
+#
+# Fase 5: toda segunda o scorecard da semana vai para a issue "Scorecard
+# semanal", com o que os gates barraram nos PRs; à mão, só com "publicar".
+# Com "modo" = record, grava as respostas e entrega fixtures/llm como
+# artefato: dá para regravar sem a chave na máquina de ninguém.
+name: Evals ao vivo
+
+on:
+  schedule:
+    - cron: "17 11 * * 1"
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: "Provedor: anthropic ou openai (vazio usa a variável LLM_PROVIDER ou a chave presente)"
+        required: false
+        default: ""
+      model:
+        description: "Modelo (vazio usa o padrão do provedor, em src/llm/providers.json)"
+        required: false
+        default: ""
+      modo:
+        description: "live mede; record mede e grava fixtures/llm como artefato"
+        type: choice
+        options: [live, record]
+        default: live
+      publicar:
+        description: "Publicar o scorecard na issue Scorecard semanal"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - src/triage/classify.ts
+      - src/triage/schema.ts
+      - src/triage/severity-rubric.json
+      - evals/golden/**
+      - evals/harness/**
+      - src/llm/providers.json
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: evals ao vivo
+    runs-on: ubuntu-latest
+    if: ${{ github.repository_owner == 'ernestosbarbosa' }}
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      LLM_MODE: ${{ inputs.modo || 'live' }}
+      # Vazio vale como ausente na app e no harness.
+      LLM_PROVIDER: ${{ inputs.provider || vars.LLM_PROVIDER }}
+      LLM_MODEL: ${{ inputs.model }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      LLM_PRICE_INPUT_USD_PER_MTOK: ${{ vars.LLM_PRICE_INPUT_USD_PER_MTOK }}
+      LLM_PRICE_OUTPUT_USD_PER_MTOK: ${{ vars.LLM_PRICE_OUTPUT_USD_PER_MTOK }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: evals/requirements.txt
+      - run: pip install -r evals/requirements.txt
+      - name: Segredo presente
+        run: test -n "$ANTHROPIC_API_KEY$OPENAI_API_KEY" || { echo "Falta o segredo ANTHROPIC_API_KEY ou OPENAI_API_KEY."; exit 1; }
+      - name: Gravar do zero
+        # Gravação nova substitui a referência inteira: sobra de prompt antigo não fica.
+        if: ${{ env.LLM_MODE == 'record' }}
+        run: find fixtures/llm -name '*.json' -delete
+      - name: Evals contra o modelo
+        run: python -m pytest evals/eval_triage.py evals/eval_judge.py -q
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evals-live-report
+          path: |
+            evals/report.json
+            evals/judge-report.json
+            evals/traces.jsonl
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && env.LLM_MODE == 'record' }}
+        with:
+          name: llm-fixtures
+          path: fixtures/llm
+          if-no-files-found: error
+      - name: O que os gates barraram nos PRs da semana
+        if: ${{ always() && (github.event_name == 'schedule' || inputs.publicar) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=pull_request&per_page=100&created=%3E$since" \
+            --jq '.workflow_runs[].id' > runs.txt
+          : > jobs.ndjson
+          while read -r id; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" --jq '.jobs[] | select(.name != "scorecard") | {name, conclusion}' >> jobs.ndjson
+          done < runs.txt
+          jq -s . jobs.ndjson > ci-jobs.json
+      - name: Publicar o scorecard da semana
+        if: ${{ always() && (github.event_name == 'schedule' || inputs.publicar) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          week=$(date -u +%G-W%V)
+          npx tsx scripts/scorecard.ts --context "semana $week (eval $LLM_MODE)" --report evals/report.json \
+            --judge evals/judge-report.json --blocked ci-jobs.json --out scorecard.md
+          cat scorecard.md >> "$GITHUB_STEP_SUMMARY"
+          gh label create scorecard --color 0E8A16 --description "Scorecard semanal da triagem" 2>/dev/null || true
+          issue=$(gh issue list --label scorecard --state open --json number --jq '.[0].number')
+          if [ -z "$issue" ]; then
+            issue=$(gh issue create --title "Scorecard semanal" --label scorecard \
+              --body "Um comentário por semana, publicado pelo eval ao vivo de segunda: qualidade da IA, o juiz avaliado, operação e o que os gates barraram. Ver docs/fases/05-scorecard.md." | sed 's#.*/##')
+          fi
+          gh issue comment "$issue" --body-file scorecard.md

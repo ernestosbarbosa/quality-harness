@@ -1,0 +1,4 @@
+{
+  "anthropic": { "keyVar": "ANTHROPIC_API_KEY", "defaultModel": "claude-haiku-5-5" },
+  "openai": { "keyVar": "OPENAI_API_KEY", "defaultModel": "gpt-4.1-mini" }
+}

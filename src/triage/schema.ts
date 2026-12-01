@@ -2,6 +2,7 @@
 // está escrito aqui antes de qualquer código, e tudo o que o modelo devolve
 // passa por este mesmo schema antes de chegar a alguém.
 import { z } from "zod";
+import type { Usage } from "../llm/cost.js";
 
 export const SEVERITIES = ["blocker", "critical", "major", "minor", "trivial"] as const;
 export type Severity = (typeof SEVERITIES)[number];
@@ -47,6 +48,9 @@ export interface TriageResult extends Classification {
   id: string;
   normalizedTitle: string;
   duplicateOf: DuplicateMatch | null;
+  /** Sinais determinísticos sobre o relato, como `possible-prompt-injection:<padrão>`. Informam; não decidem. */
+  flags: string[];
   model: string;
   latencyMs: number;
+  usage: Usage;
 }
