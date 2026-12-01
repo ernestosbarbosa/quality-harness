@@ -4,6 +4,12 @@ Uma app pequena que faz triagem de relatos de bug com IA, e o **Quality Harness*
 
 A tese do laboratório: **cada erro que a IA comete é um gate que ainda não existe.**
 
+## Quem mantém
+
+Eu sou o Ernesto Barbosa, QA desde 2010. Criei e conduzo a Mentoria Rise Tech, e este laboratório é onde eu ponho o método à prova: um agente abre os pull requests, e eu desenho os gates que barram o que passaria no review.
+
+Quer saber quais gates faltam no seu time e por onde começar? O [diagnóstico gratuito](https://risetech.ernestobarbosa.com.br/diagnostico-qa?utm_source=github&utm_medium=perfil&utm_campaign=turma-fundadora&utm_content=readme-lab) leva sete minutos.
+
 ## A app
 
 `POST /triage` recebe um relato de bug e devolve a duplicata provável, a severidade, o componente e o motivo, mais os sinais de injeção de prompt (`flags`) e o uso do modelo (`usage`: tokens, tentativas, custo). Cada chamada deixa um trace, sem o texto do relato, e o id dele volta no cabeçalho `x-trace-id`. Metade do fluxo é determinística (validação, dedup, detector de injeção); a outra metade passa pelo modelo, e tudo o que o modelo devolve é validado contra o mesmo contrato antes de sair.
