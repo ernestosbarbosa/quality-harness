@@ -54,6 +54,22 @@ flowchart TB
 
 Cada fase tem uma página em `docs/fases/` dizendo o que foi feito, por quê e como conferir.
 
+## Histórico em PRs
+
+Cada fase entrou por PR, com a falha que originou cada regra visível na timeline, e termina numa tag: o ponto de partida da fase seguinte.
+
+| Etapa | Como entrou | Tag no fim |
+| --- | --- | --- |
+| 0. Base | push direto | `fase-0` |
+| 1. Gates | push direto: o primeiro, barrado em `dependências` (regra 3), e a correção | `fase-1` |
+| A cena | [PR #1](https://github.com/ernestosbarbosa/quality-harness/pull/1), aberto e vermelho de propósito | — |
+| 2. Regras | [PR #2](https://github.com/ernestosbarbosa/quality-harness/pull/2) | `fase-2` |
+| 3. Evals | [PR #3](https://github.com/ernestosbarbosa/quality-harness/pull/3) (regra 6) | `fase-3` |
+| 4. Testar o fluxo com IA | [PR #4](https://github.com/ernestosbarbosa/quality-harness/pull/4) e [PR #5](https://github.com/ernestosbarbosa/quality-harness/pull/5) (segundo provedor); depois [PR #6](https://github.com/ernestosbarbosa/quality-harness/pull/6) (primeiras gravações) e [PR #7](https://github.com/ernestosbarbosa/quality-harness/pull/7) (calibração e a quinta rodada) | `fase-4` |
+| 5. Scorecard | [PR #8](https://github.com/ernestosbarbosa/quality-harness/pull/8) (regras 8 e 9) e a issue [#9](https://github.com/ernestosbarbosa/quality-harness/issues/9), o scorecard semanal | `fase-5` |
+
+Os commits são de 04 e 05/11/2026. Os PRs foram abertos em dezembro de 2026, quando o laboratório foi republicado neste repositório, um commit de cada vez, para cada falha aparecer de novo no CI. As mensagens de commit que citam `5c27882` ou runs do Actions se referem ao laboratório original.
+
 ## Rodar
 
 ```bash
