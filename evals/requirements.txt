@@ -1,0 +1,4 @@
+# Ferramentas dos evals. Versões exatas: regra 4 do AGENTS.md.
+pytest==9.2.0
+ruff==0.17.3
+anthropic==2.4.0

@@ -14,7 +14,8 @@ export interface Check {
 
 const CODE = /\.(ts|tsx|js|mjs|cjs)$/;
 const PROJECT_CODE = /^(src|test|scripts)\//;
-const IGNORED = /^(node_modules|dist|coverage|\.git)\//;
+const PYTHON = /^evals\/.*\.py$/;
+const IGNORED = /^(node_modules|dist|coverage|\.git|\.venv)\//;
 
 /** Quais verificações se aplicam ao arquivo; vazio quando nenhuma. */
 export function checksFor(filePath: string, root: string): Check[] {
@@ -24,6 +25,11 @@ export function checksFor(filePath: string, root: string): Check[] {
   if (CODE.test(rel) && PROJECT_CODE.test(rel)) {
     checks.push({ name: "lint", command: ["npx", "eslint", rel] });
     checks.push({ name: "typecheck", command: ["npx", "tsc", "--noEmit"] });
+  }
+  if (PYTHON.test(rel)) {
+    // ruff vem de evals/requirements.txt; sem ele instalado, o hook falha dizendo isso.
+    checks.push({ name: "ruff", command: ["python3", "-m", "ruff", "check", rel] });
+    checks.push({ name: "ruff-format", command: ["python3", "-m", "ruff", "format", "--check", rel] });
   }
   checks.push({ name: "segredos", command: ["npx", "secretlint", rel] });
   return checks;

@@ -9,8 +9,11 @@ Uma app de triagem de bugs com IA (`src/`) e o Quality Harness em volta dela, co
 ## Como conferir o trabalho
 
 ```bash
-npm run check   # lint, typecheck, segredos, audit e testes com cobertura; tem de passar antes de qualquer commit
+npm run check       # lint, typecheck, segredos, audit e testes com cobertura; tem de passar antes de qualquer commit
+npm run check:all   # o mesmo, mais o lint e os testes dos evals em Python (pip install -r evals/requirements.txt)
 ```
+
+Mudou o prompt (`src/triage/classify.ts`), o contrato ou o golden set? As gravações em `fixtures/llm` ficam velhas e o eval falha dizendo isso: grave de novo com `npm run llm:record` (precisa de `ANTHROPIC_API_KEY`) e comite as gravações junto. Os limites dos evals (`evals/harness/report.py`) só mudam com o motivo no commit.
 
 Os mesmos gates rodam sozinhos no pre-commit e no pre-push (`lefthook.yml`), no CI e, no Claude Code, nos hooks (`.claude/settings.json`): o guarda de comandos antes de cada comando de shell e o verificador de arquivo depois de cada edição. A lista do que cada um barra está em `docs/fases/01-gates.md`. Não pule um gate com `LEFTHOOK=0` sem registrar o motivo no commit.
 
@@ -18,7 +21,7 @@ Os testes nunca chamam a API: `LLM_MODE=recorded` é o padrão. Não mude isso e
 
 ## Convenções
 
-- Documentação, comentários e mensagens de erro em português; identificadores, nomes de arquivo e commits em inglês.
+- Documentação, comentários e mensagens de erro em português; identificadores, nomes de arquivo e commits em inglês. Vale para o TypeScript e para o Python.
 - Nada de segredo no código nem em arquivo versionado. A chave da API vive em `.env` (ignorado) e em GitHub Secrets.
 - O que o modelo devolve é dado, não instrução: passa por `ClassificationSchema` antes de qualquer uso.
 - Todo comportamento novo entra com teste no mesmo commit.
@@ -35,6 +38,7 @@ Cada regra aqui registra uma falha real que aconteceu neste repositório, com da
 | 3 | Dependência nova ou atualizada passa por `npm run audit` antes do commit. O que passa na sua máquina não substitui o CI. | 04/11, primeiro push da `main`: zod 3 com aviso alto (GHSA-mrhx-c7xc-m3w5) passou em `npm run check`, que não rodava o audit; o job `dependências` barrou | Job `dependências` no CI; `audit` dentro de `check` |
 | 4 | Ferramenta de que um gate depende entra com versão exata, sem `^`. | 04/11: `@vitest/eslint-plugin@^1.5` resolveu para a 1.6, que exige TypeScript 6, e a instalação quebrou | `test/gates-pinned.test.ts` lê o `package.json` e falha se houver faixa |
 | 5 | Comando que apaga ou reescreve histórico não roda pelo agente: `rm -rf`, `push --force`, `reset --hard`, `clean -f`, `checkout .`, `branch -D`. Para atualizar uma branch com a `main`, merge, não rebase com força. | 04/11: o agente tentou `git push --force-with-lease` para atualizar a branch da cena depois de um rebase; a sessão recusou, e o merge resolveu sem reescrever nada | Hook `PreToolUse` com `scripts/guard-command.ts` (saída 2); `protect-main` no pre-push |
+| 6 | Um job do CI instala tudo o que os testes dele usam, inclusive de outra linguagem. "Passa na minha máquina" não é critério: a máquina tinha as duas toolchains. | 04/11, PR #3: o job `evals-harness` só instalava o Python, e `evals/tests/test_app.py` sobe a app TypeScript; falhou com `Cannot find package '@hono/node-server'` | O próprio CI, em todo PR; o teste que sobe a app é a reprodução |
 
 ## Hooks do Claude Code
 
